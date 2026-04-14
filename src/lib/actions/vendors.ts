@@ -16,6 +16,22 @@ export async function getVendors() {
   return data as Vendor[];
 }
 
+export async function getVendorById(id: string) {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from('vendors')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (error) {
+    console.error('Error fetching vendor:', error.message);
+    throw error;
+  }
+
+  return data as Vendor;
+}
+
 export async function createVendor(formData: VendorFormData) {
   const supabase = createClient();
   const { data, error } = await supabase
