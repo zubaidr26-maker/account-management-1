@@ -1,0 +1,34 @@
+﻿src/app/(dashboard)/transactions/page.tsx(208,44): error TS2322: Type '{ children: Element; asChild: true; }' is not assignable to type 'IntrinsicAttributes & Props<unknown>'.
+  Property 'asChild' does not exist on type 'IntrinsicAttributes & Props<unknown>'.
+src/app/(dashboard)/users/page.tsx(163,42): error TS2322: Type '{ children: Element; asChild: true; }' is not assignable to type 'IntrinsicAttributes & Props<unknown>'.
+  Property 'asChild' does not exist on type 'IntrinsicAttributes & Props<unknown>'.
+src/app/(dashboard)/vendors/page.tsx(131,42): error TS2322: Type '{ children: Element; asChild: true; }' is not assignable to type 'IntrinsicAttributes & Props<unknown>'.
+  Property 'asChild' does not exist on type 'IntrinsicAttributes & Props<unknown>'.
+src/components/forms/transaction-form.tsx(60,5): error TS2322: Type 'Resolver<{ transaction_date: string; payment_mode: "cash" | "cheque" | "online" | "bank_transfer" | "draft"; amount: number; vendor_id: string; purpose: string; description?: string | undefined; ... 6 more ...; sales_tax?: number | undefined; }, any, { ...; }>' is not assignable to type 'Resolver<{ transaction_date: string; payment_mode: "cash" | "cheque" | "online" | "bank_transfer" | "draft"; amount: number; vendor_id: string; purpose: string; withholding_tax_rate: number; ... 6 more ...; reference_no?: string | undefined; }, any, { ...; }>'.
+  Types of parameters 'options' and 'options' are incompatible.
+    Type 'ResolverOptions<{ transaction_date: string; payment_mode: "cash" | "cheque" | "online" | "bank_transfer" | "draft"; amount: number; vendor_id: string; purpose: string; withholding_tax_rate: number; ... 6 more ...; reference_no?: string | undefined; }>' is not assignable to type 'ResolverOptions<{ transaction_date: string; payment_mode: "cash" | "cheque" | "online" | "bank_transfer" | "draft"; amount: number; vendor_id: string; purpose: string; description?: string | undefined; ... 6 more ...; sales_tax?: number | undefined; }>'.
+      Type 'number | undefined' is not assignable to type 'number'.
+        Type 'undefined' is not assignable to type 'number'.
+src/components/forms/transaction-form.tsx(98,34): error TS2345: Argument of type '(data: TransactionFormInput) => Promise<void>' is not assignable to parameter of type 'SubmitHandler<TFieldValues>'.
+  Types of parameters 'data' and 'data' are incompatible.
+    Type 'TFieldValues' is not assignable to type '{ transaction_date: string; payment_mode: "cash" | "cheque" | "online" | "bank_transfer" | "draft"; amount: number; vendor_id: string; purpose: string; withholding_tax_rate: number; income_tax: number; ... 5 more ...; reference_no?: string | undefined; }'.
+      Type 'FieldValues' is missing the following properties from type '{ transaction_date: string; payment_mode: "cash" | "cheque" | "online" | "bank_transfer" | "draft"; amount: number; vendor_id: string; purpose: string; withholding_tax_rate: number; income_tax: number; ... 5 more ...; reference_no?: string | undefined; }': transaction_date, payment_mode, amount, vendor_id, and 4 more.
+src/components/forms/transaction-form.tsx(122,73): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/validations/schemas.ts(10,11): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(values: readonly ["vendor", "service_provider"], params?: string | { error?: string | $ZodErrorMap<$ZodIssueInvalidValue<unknown>> | undefined; message?: string | undefined; } | undefined): ZodEnum<...>', gave the following error.
+    Object literal may only specify known properties, and 'required_error' does not exist in type '{ error?: string | $ZodErrorMap<$ZodIssueInvalidValue<unknown>> | undefined; message?: string | undefined; }'.
+  Overload 2 of 2, '(entries: Readonly<Record<string, EnumValue>>, params?: string | { error?: string | $ZodErrorMap<$ZodIssueInvalidValue<unknown>> | undefined; message?: string | undefined; } | undefined): ZodEnum<...>', gave the following error.
+    Argument of type 'string[]' is not assignable to parameter of type 'Readonly<Record<string, EnumValue>>'.
+      Index signature for type 'string' is missing in type 'string[]'.
+src/lib/validations/schemas.ts(23,19): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(values: readonly ["cash", "cheque", "online", "bank_transfer", "draft"], params?: string | { error?: string | $ZodErrorMap<$ZodIssueInvalidValue<unknown>> | undefined; message?: string | undefined; } | undefined): ZodEnum<...>', gave the following error.
+    Object literal may only specify known properties, and 'required_error' does not exist in type '{ error?: string | $ZodErrorMap<$ZodIssueInvalidValue<unknown>> | undefined; message?: string | undefined; }'.
+  Overload 2 of 2, '(entries: Readonly<Record<string, EnumValue>>, params?: string | { error?: string | $ZodErrorMap<$ZodIssueInvalidValue<unknown>> | undefined; message?: string | undefined; } | undefined): ZodEnum<...>', gave the following error.
+    Argument of type 'string[]' is not assignable to parameter of type 'Readonly<Record<string, EnumValue>>'.
+      Index signature for type 'string' is missing in type 'string[]'.
+src/lib/validations/schemas.ts(42,15): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(values: readonly ["withholding", "income", "sales", "custom"], params?: string | { error?: string | $ZodErrorMap<$ZodIssueInvalidValue<unknown>> | undefined; message?: string | undefined; } | undefined): ZodEnum<...>', gave the following error.
+    Object literal may only specify known properties, and 'required_error' does not exist in type '{ error?: string | $ZodErrorMap<$ZodIssueInvalidValue<unknown>> | undefined; message?: string | undefined; }'.
+  Overload 2 of 2, '(entries: Readonly<Record<string, EnumValue>>, params?: string | { error?: string | $ZodErrorMap<$ZodIssueInvalidValue<unknown>> | undefined; message?: string | undefined; } | undefined): ZodEnum<...>', gave the following error.
+    Argument of type 'string[]' is not assignable to parameter of type 'Readonly<Record<string, EnumValue>>'.
+      Index signature for type 'string' is missing in type 'string[]'.
