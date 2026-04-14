@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { VendorForm } from '@/components/forms/vendor-form';
-import { getVendorById } from '@/lib/actions/vendors';
+import { getVendorDetails } from '@/lib/actions/vendors';
 import { Vendor } from '@/types/database.types';
 
 interface PageProps {
@@ -25,7 +25,7 @@ export default function EditVendorPage({ params }: PageProps) {
   useEffect(() => {
     async function loadData() {
       try {
-        const data = await getVendorById(id);
+        const data = await getVendorDetails(id);
         setVendor(data);
       } catch (error) {
         toast.error('Vendor not found');

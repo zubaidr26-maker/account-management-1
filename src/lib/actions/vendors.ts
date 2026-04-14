@@ -16,7 +16,7 @@ export async function getVendors() {
   return data as Vendor[];
 }
 
-export async function getVendorById(id: string) {
+export async function getVendorDetails(id: string) {
   const supabase = createClient();
   const { data, error } = await supabase
     .from('vendors')
