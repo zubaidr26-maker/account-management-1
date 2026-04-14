@@ -159,10 +159,8 @@ export function VendorsList({ initialVendors }: { initialVendors: Vendor[] }) {
                       </div>
                     </div>
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0 text-slate-500 hover:text-white rounded-full">
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
+                      <DropdownMenuTrigger className="h-8 w-8 p-0 text-slate-500 hover:text-white hover:bg-slate-100/10 rounded-full flex items-center justify-center outline-none">
+                        <MoreVertical className="h-4 w-4" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48 glass-card border-white/10 bg-[#111a2e] text-slate-200">
                         <DropdownMenuItem 
