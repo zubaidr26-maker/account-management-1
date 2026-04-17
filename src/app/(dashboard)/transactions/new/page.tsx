@@ -12,7 +12,7 @@ export default function NewTransactionPage() {
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="mb-2">
         <Link href="/transactions">
-          <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white hover:bg-white/5 pl-0">
+          <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground hover:bg-muted/50 pl-0">
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to Transactions
           </Button>
         </Link>

@@ -25,12 +25,8 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  // Auth route protection
-  const isAuthPage = request.nextUrl.pathname.startsWith('/login');
+  // Auth route detection
+  const isAuthPage = request.nextUrl.pathname.startsWith('/login') || request.nextUrl.pathname.startsWith('/signup');
   const isDashboardPage =
     request.nextUrl.pathname.startsWith('/dashboard') ||
     request.nextUrl.pathname.startsWith('/transactions') ||
@@ -38,6 +34,15 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname.startsWith('/reports') ||
     request.nextUrl.pathname.startsWith('/users') ||
     request.nextUrl.pathname.startsWith('/settings');
+
+  // Skip expensive getUser() call for public pages that don't need auth check
+  if (!isAuthPage && !isDashboardPage) {
+    return supabaseResponse;
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user && isDashboardPage) {
     const url = request.nextUrl.clone();

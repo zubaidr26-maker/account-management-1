@@ -90,8 +90,8 @@ export function VendorsList({ initialVendors }: { initialVendors: Vendor[] }) {
             <Building2 className="h-5 w-5 text-blue-400" />
           </div>
           <div>
-            <p className="text-2xl font-bold text-white">{vendors.length}</p>
-            <p className="text-xs text-slate-500">Total Vendors</p>
+            <p className="text-2xl font-bold text-foreground">{vendors.length}</p>
+            <p className="text-xs text-muted-foreground">Total Vendors</p>
           </div>
         </div>
         <div className="glass-card rounded-xl p-4 flex items-center gap-3">
@@ -99,8 +99,8 @@ export function VendorsList({ initialVendors }: { initialVendors: Vendor[] }) {
             <ToggleRight className="h-5 w-5 text-emerald-400" />
           </div>
           <div>
-            <p className="text-2xl font-bold text-white">{vendors.filter(v => v.is_active).length}</p>
-            <p className="text-xs text-slate-500">Active</p>
+            <p className="text-2xl font-bold text-foreground">{vendors.filter(v => v.is_active).length}</p>
+            <p className="text-xs text-muted-foreground">Active</p>
           </div>
         </div>
         <div className="glass-card rounded-xl p-4 flex items-center gap-3">
@@ -108,17 +108,17 @@ export function VendorsList({ initialVendors }: { initialVendors: Vendor[] }) {
             <ToggleLeft className="h-5 w-5 text-amber-400" />
           </div>
           <div>
-            <p className="text-2xl font-bold text-white">{vendors.filter(v => !v.is_active).length}</p>
-            <p className="text-xs text-slate-500">Inactive</p>
+            <p className="text-2xl font-bold text-foreground">{vendors.filter(v => !v.is_active).length}</p>
+            <p className="text-xs text-muted-foreground">Inactive</p>
           </div>
         </div>
       </div>
 
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder="Search by name, contact or email..."
-          className="h-11 pl-10 bg-[#111a2e]/70 border-white/10 text-white focus:border-blue-500/50"
+          className="h-11 pl-10 bg-card/70 border-border text-foreground focus:border-blue-500/50"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
@@ -126,9 +126,9 @@ export function VendorsList({ initialVendors }: { initialVendors: Vendor[] }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredVendors.length === 0 ? (
-          <div className="col-span-full py-20 text-center text-slate-500 glass-card rounded-2xl border-dashed">
+          <div className="col-span-full py-20 text-center text-muted-foreground glass-card rounded-2xl border-dashed">
             <Building2 className="h-12 w-12 mx-auto mb-4 text-slate-600" />
-            <p className="font-semibold text-slate-400">No vendors found</p>
+            <p className="font-semibold text-muted-foreground">No vendors found</p>
             <p className="text-sm mt-1">Add your first vendor to get started</p>
           </div>
         ) : (
@@ -144,13 +144,13 @@ export function VendorsList({ initialVendors }: { initialVendors: Vendor[] }) {
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-12 w-12 border border-white/10">
-                        <AvatarFallback className={`bg-gradient-to-br ${gradients[idx % gradients.length]} text-white font-bold`}>
+                      <Avatar className="h-12 w-12 border border-border">
+                        <AvatarFallback className={`bg-gradient-to-br ${gradients[idx % gradients.length]} text-foreground font-bold`}>
                           {getInitials(vendor.name)}
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <h3 className="font-bold text-white group-hover:text-blue-400 transition-colors line-clamp-1">{vendor.name}</h3>
+                        <h3 className="font-bold text-foreground group-hover:text-blue-400 transition-colors line-clamp-1">{vendor.name}</h3>
                         <Badge variant="outline" className={`mt-1 text-[9px] h-4 uppercase font-bold tracking-wider ${
                           vendor.type === 'vendor' ? 'border-blue-500/30 text-blue-400' : 'border-amber-500/30 text-amber-400'
                         }`}>
@@ -159,18 +159,18 @@ export function VendorsList({ initialVendors }: { initialVendors: Vendor[] }) {
                       </div>
                     </div>
                     <DropdownMenu>
-                      <DropdownMenuTrigger className="h-8 w-8 p-0 text-slate-500 hover:text-white hover:bg-slate-100/10 rounded-full flex items-center justify-center outline-none">
+                      <DropdownMenuTrigger className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground hover:bg-foreground/10 rounded-full flex items-center justify-center outline-none">
                         <MoreVertical className="h-4 w-4" />
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-48 glass-card border-white/10 bg-[#111a2e] text-slate-200">
+                      <DropdownMenuContent align="end" className="w-48 glass-card border-border bg-card text-foreground">
                         <DropdownMenuItem 
-                          className="cursor-pointer hover:bg-white/5 gap-2"
+                          className="cursor-pointer hover:bg-muted/50 gap-2"
                           onClick={() => router.push(`/vendors/${vendor.id}`)}
                         >
                           <Edit2 className="h-4 w-4 text-blue-400" /> Edit Vendor
                         </DropdownMenuItem>
                         <DropdownMenuItem 
-                          className="cursor-pointer hover:bg-white/5 gap-2"
+                          className="cursor-pointer hover:bg-muted/50 gap-2"
                           onClick={() => handleToggleStatus(vendor.id, vendor.is_active)}
                         >
                           {vendor.is_active ? (
@@ -179,7 +179,7 @@ export function VendorsList({ initialVendors }: { initialVendors: Vendor[] }) {
                             <><ToggleRight className="h-4 w-4 text-emerald-400" /> Activate</>
                           )}
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator className="bg-white/5" />
+                        <DropdownMenuSeparator className="bg-muted/50" />
                         <DropdownMenuItem 
                           className="cursor-pointer hover:bg-red-500/10 text-red-400 gap-2"
                           onClick={() => handleDelete(vendor.id, vendor.name)}
@@ -192,34 +192,34 @@ export function VendorsList({ initialVendors }: { initialVendors: Vendor[] }) {
 
                   <div className="space-y-3 mt-6">
                     <div className="flex items-center gap-3 font-medium">
-                      <div className="h-8 w-8 rounded-lg bg-white/5 flex items-center justify-center">
-                        <User className="h-4 w-4 text-slate-400" />
+                      <div className="h-8 w-8 rounded-lg bg-muted/50 flex items-center justify-center">
+                        <User className="h-4 w-4 text-muted-foreground" />
                       </div>
-                      <span className="text-sm text-slate-300 line-clamp-1">{vendor.contact_person || 'N/A'}</span>
+                      <span className="text-sm text-muted-foreground line-clamp-1">{vendor.contact_person || 'N/A'}</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="h-8 w-8 rounded-lg bg-white/5 flex items-center justify-center">
-                        <Mail className="h-4 w-4 text-slate-400" />
+                      <div className="h-8 w-8 rounded-lg bg-muted/50 flex items-center justify-center">
+                        <Mail className="h-4 w-4 text-muted-foreground" />
                       </div>
-                      <span className="text-sm text-slate-400 truncate">{vendor.email || 'N/A'}</span>
+                      <span className="text-sm text-muted-foreground truncate">{vendor.email || 'N/A'}</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="h-8 w-8 rounded-lg bg-white/5 flex items-center justify-center">
-                        <Phone className="h-4 w-4 text-slate-400" />
+                      <div className="h-8 w-8 rounded-lg bg-muted/50 flex items-center justify-center">
+                        <Phone className="h-4 w-4 text-muted-foreground" />
                       </div>
-                      <span className="text-sm text-slate-400">{vendor.phone || 'N/A'}</span>
+                      <span className="text-sm text-muted-foreground">{vendor.phone || 'N/A'}</span>
                     </div>
                   </div>
 
-                  <div className="mt-6 pt-6 border-t border-white/5 flex items-center justify-between">
+                  <div className="mt-6 pt-6 border-t border-border flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                       <span className={`h-2 w-2 rounded-full ${vendor.is_active ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-slate-600'}`} />
-                      <span className={`text-[10px] font-bold uppercase tracking-wider ${vendor.is_active ? 'text-emerald-400' : 'text-slate-500'}`}>
+                      <span className={`text-[10px] font-bold uppercase tracking-wider ${vendor.is_active ? 'text-emerald-400' : 'text-muted-foreground'}`}>
                         {vendor.is_active ? 'Active' : 'Inactive'}
                       </span>
                     </div>
                     {vendor.ntn_number && (
-                      <span className="text-[10px] text-slate-500 font-mono">NTN: {vendor.ntn_number}</span>
+                      <span className="text-[10px] text-muted-foreground font-mono">NTN: {vendor.ntn_number}</span>
                     )}
                   </div>
                 </CardContent>

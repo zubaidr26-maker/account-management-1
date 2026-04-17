@@ -12,7 +12,7 @@ export function LoadingSpinner() {
         className="flex flex-col items-center gap-4"
       >
         <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-        <p className="text-sm text-slate-400">Loading...</p>
+        <p className="text-sm text-muted-foreground">Loading...</p>
       </motion.div>
     </div>
   );
@@ -31,14 +31,14 @@ export function EmptyState({
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="flex h-80 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-8"
+      className="flex h-80 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border bg-accent/30 p-8"
     >
       <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-800">
-        <Icon className="h-8 w-8 text-slate-500" />
+        <Icon className="h-8 w-8 text-muted-foreground" />
       </div>
       <div className="text-center">
-        <h3 className="text-lg font-semibold text-white">{title}</h3>
-        <p className="mt-1 text-sm text-slate-400">{description}</p>
+        <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
       </div>
     </motion.div>
   );
@@ -53,7 +53,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
     >
       <div className="text-center">
         <h3 className="text-lg font-semibold text-red-400">Something went wrong</h3>
-        <p className="mt-1 text-sm text-slate-400">{message}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{message}</p>
       </div>
       {onRetry && (
         <button

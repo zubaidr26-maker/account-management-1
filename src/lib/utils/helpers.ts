@@ -54,7 +54,7 @@ export function calculateTax(
 
 export function getStatusColor(status: TransactionStatus) {
   const colors = {
-    draft: { bg: 'bg-slate-500/15', text: 'text-slate-400', dot: 'bg-slate-400' },
+    draft: { bg: 'bg-slate-500/15', text: 'text-muted-foreground', dot: 'bg-slate-400' },
     pending: { bg: 'bg-amber-500/15', text: 'text-amber-400', dot: 'bg-amber-400' },
     approved: { bg: 'bg-emerald-500/15', text: 'text-emerald-400', dot: 'bg-emerald-400' },
     rejected: { bg: 'bg-red-500/15', text: 'text-red-400', dot: 'bg-red-400' },

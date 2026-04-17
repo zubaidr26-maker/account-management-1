@@ -35,14 +35,37 @@ export async function getTransactionById(id: string) {
 export async function createTransaction(formData: TransactionFormData) {
   const supabase = createClient();
   
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError) throw userError;
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  if (userError || !user) throw new Error('Authentication required');
+
+  // Ensure profile exists to satisfy foreign key constraint
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('id', user.id)
+    .single();
+
+  if (!profile) {
+    // Attempt to create profile if missing (resilience for dev/sync issues)
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .insert([{ 
+        id: user.id, 
+        full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'New User',
+        role: 'user'
+      }]);
+    
+    if (profileError) {
+      console.error('Missing profile and failed to create fallback:', profileError);
+      throw new Error('Your user profile is missing from the database. Please contact admin.');
+    }
+  }
 
   const { data, error } = await supabase
     .from('transactions')
     .insert([{
       ...formData,
-      created_by: userData.user.id,
+      created_by: user.id,
       status: 'pending'
     }])
     .select()

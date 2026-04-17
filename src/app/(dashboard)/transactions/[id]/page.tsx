@@ -119,45 +119,47 @@ export default function TransactionDetailPage({ params }: PageProps) {
           variant="outline" 
           size="icon" 
           onClick={() => router.back()}
-          className="h-10 w-10 border-white/10 bg-white/5 text-slate-400 hover:text-white rounded-xl"
+          className="h-10 w-10 border-border bg-muted/50 text-muted-foreground hover:text-foreground rounded-xl"
         >
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-white font-mono">{transaction.transaction_no}</h1>
+            <h1 className="text-2xl font-bold text-foreground font-mono">{transaction.transaction_no}</h1>
             <StatusBadge status={transaction.status} />
           </div>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Created on {formatDate(transaction.created_at)} by {transaction.creator?.full_name}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Button 
             variant="outline" 
-            className="h-10 border-white/10 bg-white/5 text-white hover:bg-white/10"
+            className="h-10 border-border bg-muted/50 text-foreground hover:bg-muted"
             onClick={() => exportTransactionsPDF([transaction], `Transaction_${transaction.transaction_no}`)}
           >
             <Download className="mr-2 h-4 w-4" /> Export PDF
           </Button>
           
           <AlertDialog>
-            <AlertDialogTrigger>
-              <Button variant="ghost" className="h-10 text-red-400 hover:text-red-300 hover:bg-red-500/10">
-                <Trash2 className="mr-2 h-4 w-4" /> Delete
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent className="glass-card border-white/10 bg-[#111a2e] text-white">
+            <AlertDialogTrigger 
+              render={
+                <Button variant="ghost" className="h-10 text-red-400 hover:text-red-300 hover:bg-red-500/10">
+                  <Trash2 className="mr-2 h-4 w-4" /> Delete
+                </Button>
+              }
+            />
+            <AlertDialogContent className="glass-card border-border bg-card text-foreground">
               <AlertDialogHeader>
                 <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                <AlertDialogDescription className="text-slate-400">
+                <AlertDialogDescription className="text-muted-foreground">
                   This action cannot be undone. This will permanently delete the transaction record
                   from the system and logs.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel className="bg-white/5 border-white/10 text-white hover:bg-white/10">Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDelete} className="bg-red-600 text-white hover:bg-red-500 border-none">
+                <AlertDialogCancel className="bg-muted/50 border-border text-foreground hover:bg-muted">Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDelete} className="bg-red-600 text-foreground hover:bg-red-500 border-none">
                   Delete Transaction
                 </AlertDialogAction>
               </AlertDialogFooter>
@@ -169,14 +171,14 @@ export default function TransactionDetailPage({ params }: PageProps) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Primary Details */}
         <div className="lg:col-span-2 space-y-6">
-          <Card className="glass-card border-white/10 bg-white/5 backdrop-blur-xl">
+          <Card className="glass-card border-border bg-muted/50 backdrop-blur-xl">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-bold uppercase tracking-widest text-slate-500">Transaction Particulars</CardTitle>
+              <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Transaction Particulars</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div>
-                <h3 className="text-xl font-bold text-white mb-2">{transaction.purpose}</h3>
-                <p className="text-slate-400 text-sm leading-relaxed">
+                <h3 className="text-xl font-bold text-foreground mb-2">{transaction.purpose}</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">
                   {transaction.description || "No additional description provided."}
                 </p>
               </div>
@@ -188,8 +190,8 @@ export default function TransactionDetailPage({ params }: PageProps) {
                       <Building2 className="h-5 w-5 text-blue-400" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase font-black text-slate-500 tracking-tighter">Vendor</p>
-                      <p className="text-sm font-bold text-white">{transaction.vendor?.name}</p>
+                      <p className="text-[10px] uppercase font-black text-muted-foreground tracking-tighter">Vendor</p>
+                      <p className="text-sm font-bold text-foreground">{transaction.vendor?.name}</p>
                     </div>
                   </div>
 
@@ -198,8 +200,8 @@ export default function TransactionDetailPage({ params }: PageProps) {
                       <Calendar className="h-5 w-5 text-orange-400" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase font-black text-slate-500 tracking-tighter">Bill Date</p>
-                      <p className="text-sm font-bold text-white">{formatDate(transaction.transaction_date)}</p>
+                      <p className="text-[10px] uppercase font-black text-muted-foreground tracking-tighter">Bill Date</p>
+                      <p className="text-sm font-bold text-foreground">{formatDate(transaction.transaction_date)}</p>
                     </div>
                   </div>
                 </div>
@@ -210,8 +212,8 @@ export default function TransactionDetailPage({ params }: PageProps) {
                       <CreditCard className="h-5 w-5 text-emerald-400" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase font-black text-slate-500 tracking-tighter">Payment Mode</p>
-                      <p className="text-sm font-bold text-white capitalize">{getPaymentModeLabel(transaction.payment_mode)}</p>
+                      <p className="text-[10px] uppercase font-black text-muted-foreground tracking-tighter">Payment Mode</p>
+                      <p className="text-sm font-bold text-foreground capitalize">{getPaymentModeLabel(transaction.payment_mode)}</p>
                     </div>
                   </div>
 
@@ -221,8 +223,8 @@ export default function TransactionDetailPage({ params }: PageProps) {
                         <Hash className="h-5 w-5 text-violet-400" />
                       </div>
                       <div>
-                        <p className="text-[10px] uppercase font-black text-slate-500 tracking-tighter">Cheque No</p>
-                        <p className="text-sm font-bold text-white">{transaction.cheque_no}</p>
+                        <p className="text-[10px] uppercase font-black text-muted-foreground tracking-tighter">Cheque No</p>
+                        <p className="text-sm font-bold text-foreground">{transaction.cheque_no}</p>
                       </div>
                     </div>
                   )}
@@ -233,8 +235,8 @@ export default function TransactionDetailPage({ params }: PageProps) {
                         <FileText className="h-5 w-5 text-sky-400" />
                       </div>
                       <div>
-                        <p className="text-[10px] uppercase font-black text-slate-500 tracking-tighter">Ref No</p>
-                        <p className="text-sm font-bold text-white">{transaction.reference_no}</p>
+                        <p className="text-[10px] uppercase font-black text-muted-foreground tracking-tighter">Ref No</p>
+                        <p className="text-sm font-bold text-foreground">{transaction.reference_no}</p>
                       </div>
                     </div>
                   )}
@@ -244,29 +246,29 @@ export default function TransactionDetailPage({ params }: PageProps) {
           </Card>
 
           {/* Tax Breakdown Table */}
-          <Card className="glass-card border-white/10 bg-white/5 backdrop-blur-xl">
+          <Card className="glass-card border-border bg-muted/50 backdrop-blur-xl">
             <CardHeader>
-              <CardTitle className="text-sm font-bold uppercase tracking-widest text-slate-500">Financial Breakdown</CardTitle>
+              <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Financial Breakdown</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="flex justify-between items-center text-slate-400">
+                <div className="flex justify-between items-center text-muted-foreground">
                   <span className="text-sm">Gross Bill Amount</span>
-                  <span className="font-mono font-bold text-white">{formatCurrency(transaction.amount)}</span>
+                  <span className="font-mono font-bold text-foreground">{formatCurrency(transaction.amount)}</span>
                 </div>
                 
-                <Separator className="bg-white/5" />
+                <Separator className="bg-muted/50" />
                 
                 <div className="space-y-2">
-                  <div className="flex justify-between items-center text-[13px] text-slate-500">
+                  <div className="flex justify-between items-center text-[13px] text-muted-foreground">
                     <span>Income Tax ({transaction.income_tax}% of gross)</span>
                     <span className="font-mono">-{formatCurrency((transaction.amount * transaction.income_tax) / 100)}</span>
                   </div>
-                  <div className="flex justify-between items-center text-[13px] text-slate-500">
+                  <div className="flex justify-between items-center text-[13px] text-muted-foreground">
                     <span>Sales Tax ({transaction.sales_tax}% of gross)</span>
                     <span className="font-mono">-{formatCurrency((transaction.amount * transaction.sales_tax) / 100)}</span>
                   </div>
-                  <div className="flex justify-between items-center text-[13px] text-slate-500">
+                  <div className="flex justify-between items-center text-[13px] text-muted-foreground">
                     <span>Withholding Tax ({transaction.withholding_tax_rate}% deduction)</span>
                     <span className="font-mono">-{formatCurrency((transaction.amount * transaction.withholding_tax_rate) / 100)}</span>
                   </div>
@@ -275,9 +277,9 @@ export default function TransactionDetailPage({ params }: PageProps) {
                 <div className="flex justify-between items-center bg-blue-500/5 p-4 rounded-xl border border-blue-500/10 mt-6">
                   <div className="flex flex-col">
                     <span className="text-blue-400 font-black uppercase text-[10px] tracking-widest">Net Payable Amount</span>
-                    <span className="text-slate-500 text-[10px]">After all deductions</span>
+                    <span className="text-muted-foreground text-[10px]">After all deductions</span>
                   </div>
-                  <span className="text-2xl font-black text-white font-mono">{formatCurrency(transaction.net_payment)}</span>
+                  <span className="text-2xl font-black text-foreground font-mono">{formatCurrency(transaction.net_payment)}</span>
                 </div>
               </div>
             </CardContent>
@@ -286,9 +288,9 @@ export default function TransactionDetailPage({ params }: PageProps) {
 
         {/* Right Column: Status & Timeline */}
         <div className="space-y-6">
-          <Card className="glass-card border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden">
-            <CardHeader className="bg-white/[0.02] border-b border-white/10">
-              <CardTitle className="text-sm font-bold uppercase tracking-widest text-slate-500">Processing Status</CardTitle>
+          <Card className="glass-card border-border bg-muted/50 backdrop-blur-xl overflow-hidden">
+            <CardHeader className="bg-accent/30 border-b border-border">
+              <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Processing Status</CardTitle>
             </CardHeader>
             <CardContent className="pt-6 space-y-6">
               <div className="flex items-center gap-4">
@@ -300,15 +302,15 @@ export default function TransactionDetailPage({ params }: PageProps) {
                   <Clock className="h-6 w-6 text-amber-500 animate-pulse" />
                 )}
                 <div className="flex flex-col">
-                  <span className="text-sm font-bold text-white capitalize">{transaction.status}</span>
-                  <span className="text-xs text-slate-500">Current workflow state</span>
+                  <span className="text-sm font-bold text-foreground capitalize">{transaction.status}</span>
+                  <span className="text-xs text-muted-foreground">Current workflow state</span>
                 </div>
               </div>
 
               {transaction.status === 'pending' && !showApprovalBox && (
                 <div className="flex flex-col gap-2">
                   <Button 
-                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-foreground font-bold"
                     onClick={() => setShowApprovalBox(true)}
                   >
                     Action Transaction
@@ -324,12 +326,12 @@ export default function TransactionDetailPage({ params }: PageProps) {
                     exit={{ opacity: 0, height: 0 }}
                     className="space-y-4 overflow-hidden"
                   >
-                    <Separator className="bg-white/5" />
+                    <Separator className="bg-muted/50" />
                     <div className="space-y-2">
-                      <Label className="text-slate-400 text-xs">Approver Remarks</Label>
+                      <Label className="text-muted-foreground text-xs">Approver Remarks</Label>
                       <Textarea 
                         placeholder="e.g. Verified against invoice #123..."
-                        className="bg-white/5 border-white/10 text-white min-h-[80px]"
+                        className="bg-muted/50 border-border text-foreground min-h-[80px]"
                         value={remarks}
                         onChange={(e) => setRemarks(e.target.value)}
                       />
@@ -344,7 +346,7 @@ export default function TransactionDetailPage({ params }: PageProps) {
                         Reject
                       </Button>
                       <Button 
-                        className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                        className="bg-emerald-600 hover:bg-emerald-500 text-foreground font-bold"
                         onClick={() => handleStatusUpdate('approved')}
                         disabled={isActionLoading}
                       >
@@ -353,7 +355,7 @@ export default function TransactionDetailPage({ params }: PageProps) {
                     </div>
                     <Button 
                       variant="ghost" 
-                      className="w-full text-slate-500 hover:text-white" 
+                      className="w-full text-muted-foreground hover:text-foreground" 
                       size="sm"
                       onClick={() => setShowApprovalBox(false)}
                     >
@@ -364,33 +366,33 @@ export default function TransactionDetailPage({ params }: PageProps) {
               </AnimatePresence>
 
               {transaction.remarks && (
-                <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-2">
-                  <p className="text-[10px] uppercase font-black text-slate-500 tracking-tighter flex items-center gap-1">
+                <div className="p-4 rounded-xl bg-accent/30 border border-border space-y-2">
+                  <p className="text-[10px] uppercase font-black text-muted-foreground tracking-tighter flex items-center gap-1">
                     <AlertCircle className="h-3 w-3" /> System Remarks
                   </p>
-                  <p className="text-xs text-slate-300 italic">"{transaction.remarks}"</p>
+                  <p className="text-xs text-muted-foreground italic">"{transaction.remarks}"</p>
                 </div>
               )}
             </CardContent>
           </Card>
 
           {/* Audit Timeline */}
-          <Card className="glass-card border-white/10 bg-white/5 backdrop-blur-xl">
+          <Card className="glass-card border-border bg-muted/50 backdrop-blur-xl">
             <CardHeader>
-              <CardTitle className="text-sm font-bold uppercase tracking-widest text-slate-500">Audit Trail</CardTitle>
+              <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Audit Trail</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="flex gap-4">
                 <div className="flex flex-col items-center">
                   <div className="h-2 w-2 rounded-full bg-blue-500 mt-1.5" />
-                  <div className="h-full w-0.5 bg-white/5" />
+                  <div className="h-full w-0.5 bg-muted/50" />
                 </div>
                 <div className="flex-1 pb-6">
-                  <p className="text-xs font-bold text-white">Record Created</p>
-                  <p className="text-[10px] text-slate-500 mt-0.5">{formatDate(transaction.created_at)}</p>
+                  <p className="text-xs font-bold text-foreground">Record Created</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">{formatDate(transaction.created_at)}</p>
                   <div className="flex items-center gap-1.5 mt-2">
                     <User className="h-3 w-3 text-slate-600" />
-                    <span className="text-[11px] text-slate-400">{transaction.creator?.full_name}</span>
+                    <span className="text-[11px] text-muted-foreground">{transaction.creator?.full_name}</span>
                   </div>
                 </div>
               </div>
@@ -401,11 +403,11 @@ export default function TransactionDetailPage({ params }: PageProps) {
                     <div className={`h-2 w-2 rounded-full ${transaction.status === 'approved' ? 'bg-emerald-500' : 'bg-red-500'} mt-1.5`} />
                   </div>
                   <div className="flex-1">
-                    <p className="text-xs font-bold text-white">Workflow {transaction.status === 'approved' ? 'Completed' : 'Terminated'}</p>
-                    <p className="text-[10px] text-slate-500 mt-0.5">{transaction.approved_at ? formatDate(transaction.approved_at) : 'N/A'}</p>
+                    <p className="text-xs font-bold text-foreground">Workflow {transaction.status === 'approved' ? 'Completed' : 'Terminated'}</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{transaction.approved_at ? formatDate(transaction.approved_at) : 'N/A'}</p>
                     <div className="flex items-center gap-1.5 mt-2">
                       <UserCheck className="h-3 w-3 text-slate-600" />
-                      <span className="text-[11px] text-slate-400">{transaction.approver?.full_name || 'System Auto'}</span>
+                      <span className="text-[11px] text-muted-foreground">{transaction.approver?.full_name || 'System Auto'}</span>
                     </div>
                   </div>
                 </div>

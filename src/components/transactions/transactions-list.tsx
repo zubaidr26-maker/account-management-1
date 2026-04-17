@@ -97,8 +97,8 @@ export function TransactionsList({ initialTransactions }: { initialTransactions:
           <Card key={i} className={cn("glass-card overflow-hidden", stat.glass)}>
             <CardContent className="p-4 flex items-center justify-between">
               <div>
-                <p className="text-[10px] uppercase font-black text-slate-500 tracking-widest">{stat.label}</p>
-                <p className="text-xl font-bold text-white mt-1">{stat.value}</p>
+                <p className="text-[10px] uppercase font-black text-muted-foreground tracking-widest">{stat.label}</p>
+                <p className="text-xl font-bold text-foreground mt-1">{stat.value}</p>
               </div>
               <stat.icon className={cn("h-6 w-6 opacity-30", stat.color)} />
             </CardContent>
@@ -108,10 +108,10 @@ export function TransactionsList({ initialTransactions }: { initialTransactions:
 
       <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
         <div className="relative w-full md:max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input 
             placeholder="Search transactions..." 
-            className="pl-10 bg-white/5 border-white/10 text-white h-11"
+            className="pl-10 bg-muted/50 border-border text-foreground h-11"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -124,32 +124,32 @@ export function TransactionsList({ initialTransactions }: { initialTransactions:
               variant="outline"
               size="sm"
               className={cn(
-                "h-9 capitalize rounded-full border-white/10",
+                "h-9 capitalize rounded-full border-border",
                 statusFilter === status 
-                  ? "bg-blue-600 text-white border-blue-500" 
-                  : "bg-white/5 text-slate-400 hover:text-white"
+                  ? "bg-blue-600 text-foreground border-blue-500" 
+                  : "bg-muted/50 text-muted-foreground hover:text-foreground"
               )}
               onClick={() => setStatusFilter(status)}
             >
               {status}
             </Button>
           ))}
-          <Button variant="outline" size="sm" className="h-9 ml-auto bg-white/5 border-white/10 text-white" onClick={handleExportExcel}>
+          <Button variant="outline" size="sm" className="h-9 ml-auto bg-muted/50 border-border text-foreground" onClick={handleExportExcel}>
             <Download className="h-4 w-4 mr-2" /> Export
           </Button>
         </div>
       </div>
 
-      <div className="glass-card rounded-2xl border-white/10 overflow-hidden bg-white/5 backdrop-blur-xl">
+      <div className="glass-card rounded-2xl border-border overflow-hidden bg-muted/50 backdrop-blur-xl">
         <Table>
-          <TableHeader className="bg-white/5">
-            <TableRow className="border-white/10 hover:bg-transparent">
-              <TableHead className="font-bold text-[10px] uppercase text-slate-500 pl-6 w-24">Date</TableHead>
-              <TableHead className="font-bold text-[10px] uppercase text-slate-500">Ref No</TableHead>
-              <TableHead className="font-bold text-[10px] uppercase text-slate-500">Vendor</TableHead>
-              <TableHead className="font-bold text-[10px] uppercase text-slate-500">Purpose</TableHead>
-              <TableHead className="font-bold text-[10px] uppercase text-slate-500 text-right">Amount</TableHead>
-              <TableHead className="font-bold text-[10px] uppercase text-slate-500 text-center">Status</TableHead>
+          <TableHeader className="bg-muted/50">
+            <TableRow className="border-border hover:bg-transparent">
+              <TableHead className="font-bold text-[10px] uppercase text-muted-foreground pl-6 w-24">Date</TableHead>
+              <TableHead className="font-bold text-[10px] uppercase text-muted-foreground">Ref No</TableHead>
+              <TableHead className="font-bold text-[10px] uppercase text-muted-foreground">Vendor</TableHead>
+              <TableHead className="font-bold text-[10px] uppercase text-muted-foreground">Purpose</TableHead>
+              <TableHead className="font-bold text-[10px] uppercase text-muted-foreground text-right">Amount</TableHead>
+              <TableHead className="font-bold text-[10px] uppercase text-muted-foreground text-center">Status</TableHead>
               <TableHead className="pr-6 text-right w-16"></TableHead>
             </TableRow>
           </TableHeader>
@@ -157,7 +157,7 @@ export function TransactionsList({ initialTransactions }: { initialTransactions:
             {filteredTransactions.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="h-40 text-center py-10">
-                  <div className="flex flex-col items-center justify-center text-slate-500">
+                  <div className="flex flex-col items-center justify-center text-muted-foreground">
                     <Filter className="h-10 w-10 mb-4 opacity-10" />
                     <p className="font-semibold">No transactions match your criteria</p>
                     <p className="text-sm mt-1">Try resetting your search or filters</p>
@@ -171,21 +171,21 @@ export function TransactionsList({ initialTransactions }: { initialTransactions:
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.02 }}
-                  className="border-white/5 hover:bg-white/[0.03] transition-colors group"
+                  className="border-border hover:bg-accent/50 transition-colors group"
                 >
-                  <TableCell className="pl-6 text-xs text-slate-400 font-mono">
+                  <TableCell className="pl-6 text-xs text-muted-foreground font-mono">
                     {formatDate(txn.transaction_date)}
                   </TableCell>
-                  <TableCell className="font-bold text-white text-xs font-mono group-hover:text-blue-400 transition-colors">
+                  <TableCell className="font-bold text-foreground text-xs font-mono group-hover:text-blue-400 transition-colors">
                     {txn.transaction_no}
                   </TableCell>
-                  <TableCell className="text-sm text-slate-200">
+                  <TableCell className="text-sm text-foreground">
                     {txn.vendor?.name}
                   </TableCell>
-                  <TableCell className="text-sm text-slate-400 max-w-[200px] truncate">
+                  <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">
                     {txn.purpose}
                   </TableCell>
-                  <TableCell className="text-right font-mono font-bold text-white text-sm">
+                  <TableCell className="text-right font-mono font-bold text-foreground text-sm">
                     {formatCurrency(txn.net_payment)}
                   </TableCell>
                   <TableCell className="text-center">
@@ -200,12 +200,12 @@ export function TransactionsList({ initialTransactions }: { initialTransactions:
                   </TableCell>
                   <TableCell className="pr-6 text-right">
                     <DropdownMenu>
-                      <DropdownMenuTrigger className="h-8 w-8 p-0 text-slate-500 hover:text-white hover:bg-slate-100/10 rounded-full flex items-center justify-center outline-none border-none">
+                      <DropdownMenuTrigger className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground hover:bg-foreground/10 rounded-full flex items-center justify-center outline-none border-none">
                         <MoreVertical className="h-4 w-4" />
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-40 glass-card bg-[#111a2e] border-white/10 text-slate-200">
+                      <DropdownMenuContent align="end" className="w-40 glass-card bg-card border-border text-foreground">
                         <Link href={`/transactions/${txn.id}`}>
-                          <DropdownMenuItem className="cursor-pointer gap-2 hover:bg-white/5">
+                          <DropdownMenuItem className="cursor-pointer gap-2 hover:bg-muted/50">
                             <Eye className="h-4 w-4 text-blue-400" /> View Details
                           </DropdownMenuItem>
                         </Link>

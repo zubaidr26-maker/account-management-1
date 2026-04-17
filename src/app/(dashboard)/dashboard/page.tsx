@@ -26,16 +26,16 @@ export default async function DashboardPage() {
         description="Monitor real-time transactions, dispersal trends, and approval status."
       >
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-500 font-medium bg-white/5 px-3 py-1.5 rounded-lg border border-white/10 uppercase tracking-wider">
+          <span className="text-xs text-muted-foreground font-medium bg-muted/50 px-3 py-1.5 rounded-lg border border-border uppercase tracking-wider">
             FY 2025-26
           </span>
           <Link href="/reports">
-            <Button variant="outline" className="h-10 border-white/10 bg-white/5 text-white hover:bg-white/10">
+            <Button variant="outline" className="h-10 border-border bg-muted/50 text-foreground hover:bg-muted">
               Export Report
             </Button>
           </Link>
           <Link href="/transactions/new">
-            <Button className="h-10 bg-gradient-to-r from-blue-600 to-teal-500 text-white shadow-lg shadow-blue-500/20">
+            <Button className="h-10 bg-gradient-to-r from-blue-600 to-teal-500 text-foreground shadow-lg shadow-blue-500/20">
               Create Transaction
             </Button>
           </Link>

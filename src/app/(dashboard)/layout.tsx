@@ -22,6 +22,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useAppStore } from '@/lib/store';
 import { type Profile } from '@/types/database.types';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -73,19 +74,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   );
 
   // Avoid hydration mismatch by waiting for mount for user-specific parts
-  const displayName = mounted ? (user?.full_name || 'Loading...') : '...';
-  const displayRole = mounted ? (user?.role || '') : '';
+  const displayName = mounted ? (user?.full_name || 'Finance Professional') : 'User';
+  const displayRole = mounted ? (user?.role || 'authorized') : 'loading...';
   const initials = mounted ? (user?.full_name?.split(' ').map(n => n[0]).join('') || 'U') : 'U';
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#0c1222]">
+    <div className="flex h-screen overflow-hidden bg-background text-foreground">
       {/* Sidebar */}
       <AnimatePresence mode="wait">
         <motion.aside
           initial={false}
           animate={{ width: sidebarOpen ? 280 : 80 }}
           transition={{ duration: 0.3, ease: 'easeInOut' }}
-          className="relative z-30 flex flex-col border-r border-white/[0.08] bg-[#0e1629] backdrop-blur-2xl"
+          className="relative z-30 flex flex-col border-r border-border bg-sidebar backdrop-blur-2xl"
         >
           {/* Logo & Toggle */}
           <div className="flex h-16 items-center justify-between px-4">
@@ -98,18 +99,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   className="flex items-center gap-3"
                 >
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-teal-400 shadow-lg shadow-blue-500/20">
-                    <Building2 className="h-5 w-5 text-white" />
+                    <Building2 className="h-5 w-5 text-foreground" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-bold text-white">AccuBooks</h2>
-                    <p className="text-[10px] text-slate-500">Finance Manager</p>
+                    <h2 className="text-sm font-bold text-foreground">AccuBooks</h2>
+                    <p className="text-[10px] text-muted-foreground">Finance Manager</p>
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
             <button
               onClick={toggleSidebar}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
             >
               {sidebarOpen ? <ChevronLeft className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -125,8 +126,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   href={item.href}
                   className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
                     isActive
-                      ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/10 text-white shadow-lg shadow-blue-500/10 border border-blue-500/15'
-                      : 'text-slate-400 hover:bg-white/[0.04] hover:text-white'
+                      ? 'bg-gradient-to-r from-blue-500/20 to-cyan-500/10 text-foreground shadow-lg shadow-blue-500/10 border border-blue-500/15'
+                      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                   }`}
                 >
                   {isActive && (
@@ -155,10 +156,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </nav>
 
           {/* User Profile */}
-          <div className="border-t border-white/[0.06] p-3">
+          <div className="border-t border-border p-3">
             <div className="flex items-center gap-3 rounded-xl p-2">
-              <Avatar className="h-9 w-9 border border-white/10">
-                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-teal-400 text-xs font-bold text-white">
+              <Avatar className="h-9 w-9 border border-border">
+                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-teal-400 text-xs font-bold text-foreground">
                   {initials}
                 </AvatarFallback>
               </Avatar>
@@ -170,15 +171,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     exit={{ opacity: 0 }}
                     className="flex-1 overflow-hidden"
                   >
-                    <p className="truncate text-sm font-medium text-white">{displayName}</p>
-                    <p className="truncate text-xs capitalize text-slate-500">{displayRole}</p>
+                    <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
+                    <p className="truncate text-xs capitalize text-muted-foreground">{displayRole}</p>
                   </motion.div>
                 )}
               </AnimatePresence>
               {sidebarOpen && (
                 <button
                   onClick={handleLogout}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-500/10 hover:text-red-400"
                   title="Logout"
                 >
                   <LogOut className="h-4 w-4" />
@@ -192,27 +193,28 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* Main Content */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top Bar */}
-        <header className="flex h-16 items-center justify-between border-b border-white/[0.08] bg-[#0e1629]/80 px-6 backdrop-blur-xl">
+        <header className="flex h-16 items-center justify-between border-b border-border bg-background/80 px-6 backdrop-blur-xl">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               placeholder="Search transactions, vendors..."
-              className="h-10 w-full rounded-xl border border-white/[0.06] bg-white/[0.03] pl-10 pr-4 text-sm text-white placeholder-slate-500 outline-none transition-all focus:border-blue-500/50 focus:bg-white/[0.05] focus:ring-1 focus:ring-blue-500/20"
+              className="h-10 w-full rounded-xl border border-border bg-background pl-10 pr-4 text-sm text-foreground placeholder-muted-foreground outline-none transition-all focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/20"
             />
           </div>
           <div className="flex items-center gap-3">
-            <button className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.06] bg-white/[0.03] text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-white">
+            <ThemeToggle />
+            <button className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
               <Bell className="h-5 w-5" />
               {pendingCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-blue-500 text-[10px] font-bold text-white">
+                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-blue-500 text-[10px] font-bold text-foreground">
                   {pendingCount}
                 </span>
               )}
             </button>
-            <div className="hidden md:flex items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2">
+            <div className="hidden md:flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2">
               <div className="h-2 w-2 rounded-full bg-emerald-400 shadow-lg shadow-emerald-400/50" />
-              <span className="text-xs text-slate-400">System Online</span>
+              <span className="text-xs text-muted-foreground">System Online</span>
             </div>
           </div>
         </header>

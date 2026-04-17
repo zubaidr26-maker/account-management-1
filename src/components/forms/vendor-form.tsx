@@ -97,33 +97,33 @@ export function VendorForm({ initialData }: VendorFormProps) {
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         <Card className="glass-card">
           <CardHeader>
-            <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
+            <CardTitle className="text-xl font-bold text-foreground flex items-center gap-2">
               <Building2 className="h-5 w-5 text-blue-400" /> Basic Details
             </CardTitle>
-            <CardDescription className="text-slate-400">Essential vendor identity information</CardDescription>
+            <CardDescription className="text-muted-foreground">Essential vendor identity information</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-slate-300">Organization Name</Label>
+              <Label className="text-muted-foreground">Organization Name</Label>
               <Input 
                 placeholder="e.g. TechSolutions Ltd" 
-                className="bg-white/5 border-white/10 text-white"
+                className="bg-muted/50 border-border text-foreground"
                 {...register('name')}
               />
               {errors.name && <p className="text-xs text-red-500">{errors.name.message}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-300">Vendor Type</Label>
+              <Label className="text-muted-foreground">Vendor Type</Label>
               <Select 
                 onValueChange={(val) => setValue('type', val as any)} 
                 defaultValue={initialData?.type || 'vendor'}
                 value={initialData ? undefined : undefined} // Allow hook-form to control if needed, but simple for now
               >
-                <SelectTrigger className="bg-white/5 border-white/10 text-white">
+                <SelectTrigger className="bg-muted/50 border-border text-foreground">
                   <SelectValue placeholder="Select Type" />
                 </SelectTrigger>
-                <SelectContent className="bg-[#111a2e] border-white/10 text-white">
+                <SelectContent className="bg-card border-border text-foreground">
                   <SelectItem value="vendor">Product Vendor</SelectItem>
                   <SelectItem value="service_provider">Service Provider</SelectItem>
                 </SelectContent>
@@ -133,12 +133,12 @@ export function VendorForm({ initialData }: VendorFormProps) {
 
             <div className="grid grid-cols-2 gap-4 pt-2">
               <div className="space-y-2">
-                <Label className="text-slate-300 text-xs uppercase tracking-wider">NIC Number</Label>
-                <Input placeholder="XXXXX-XXXXXXX-X" className="bg-white/5 border-white/10 text-white text-xs" {...register('nic_number')} />
+                <Label className="text-muted-foreground text-xs uppercase tracking-wider">NIC Number</Label>
+                <Input placeholder="XXXXX-XXXXXXX-X" className="bg-muted/50 border-border text-foreground text-xs" {...register('nic_number')} />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-300 text-xs uppercase tracking-wider">NTN Number</Label>
-                <Input placeholder="1234567-8" className="bg-white/5 border-white/10 text-white text-xs" {...register('ntn_number')} />
+                <Label className="text-muted-foreground text-xs uppercase tracking-wider">NTN Number</Label>
+                <Input placeholder="1234567-8" className="bg-muted/50 border-border text-foreground text-xs" {...register('ntn_number')} />
               </div>
             </div>
           </CardContent>
@@ -146,63 +146,63 @@ export function VendorForm({ initialData }: VendorFormProps) {
 
         <Card className="glass-card">
           <CardHeader>
-            <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
+            <CardTitle className="text-xl font-bold text-foreground flex items-center gap-2">
               <User className="h-5 w-5 text-emerald-400" /> Contact Information
             </CardTitle>
-            <CardDescription className="text-slate-400">How to reach the vendor or focal person</CardDescription>
+            <CardDescription className="text-muted-foreground">How to reach the vendor or focal person</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-slate-300">Contact Person</Label>
-              <Input placeholder="Name of representative" className="bg-white/5 border-white/10 text-white" {...register('contact_person')} />
+              <Label className="text-muted-foreground">Contact Person</Label>
+              <Input placeholder="Name of representative" className="bg-muted/50 border-border text-foreground" {...register('contact_person')} />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-300">Email Address</Label>
-              <Input type="email" placeholder="vendor@example.com" className="bg-white/5 border-white/10 text-white" {...register('email')} />
+              <Label className="text-muted-foreground">Email Address</Label>
+              <Input type="email" placeholder="vendor@example.com" className="bg-muted/50 border-border text-foreground" {...register('email')} />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-300">Phone Number</Label>
-              <Input placeholder="+92 3XX XXXXXXX" className="bg-white/5 border-white/10 text-white" {...register('phone')} />
+              <Label className="text-muted-foreground">Phone Number</Label>
+              <Input placeholder="+92 3XX XXXXXXX" className="bg-muted/50 border-border text-foreground" {...register('phone')} />
             </div>
           </CardContent>
         </Card>
 
         <Card className="glass-card md:col-span-2">
           <CardHeader>
-            <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
+            <CardTitle className="text-xl font-bold text-foreground flex items-center gap-2">
               <CreditCard className="h-5 w-5 text-indigo-400" /> Financial & Address
             </CardTitle>
-            <CardDescription className="text-slate-400">Payment details and physical location</CardDescription>
+            <CardDescription className="text-muted-foreground">Payment details and physical location</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label className="text-slate-300">Bank Name</Label>
-                <Input placeholder="e.g. HBL, Standard Chartered" className="bg-white/5 border-white/10 text-white" {...register('bank_name')} />
+                <Label className="text-muted-foreground">Bank Name</Label>
+                <Input placeholder="e.g. HBL, Standard Chartered" className="bg-muted/50 border-border text-foreground" {...register('bank_name')} />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-300">Account Number / IBAN</Label>
-                <Input placeholder="Account or IBAN" className="bg-white/5 border-white/10 text-white font-mono" {...register('account_number')} />
+                <Label className="text-muted-foreground">Account Number / IBAN</Label>
+                <Input placeholder="Account or IBAN" className="bg-muted/50 border-border text-foreground font-mono" {...register('account_number')} />
               </div>
             </div>
             
             <div className="space-y-2">
-              <Label className="text-slate-300 flex items-center gap-2">
+              <Label className="text-muted-foreground flex items-center gap-2">
                 <MapPin className="h-3 w-3" /> Office Address
               </Label>
-              <Textarea placeholder="Full office address..." className="bg-white/5 border-white/10 text-white min-h-[80px]" {...register('address')} />
+              <Textarea placeholder="Full office address..." className="bg-muted/50 border-border text-foreground min-h-[80px]" {...register('address')} />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="flex items-center justify-end gap-4 border-t border-white/10 pt-6">
+      <div className="flex items-center justify-end gap-4 border-t border-border pt-6">
         <Button 
           type="button" 
           variant="ghost" 
-          className="text-slate-400 hover:text-white"
+          className="text-muted-foreground hover:text-foreground"
           onClick={() => router.back()}
           disabled={isSubmitting}
         >
@@ -210,7 +210,7 @@ export function VendorForm({ initialData }: VendorFormProps) {
         </Button>
         <Button 
           type="submit" 
-          className="bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-500/20 px-8"
+          className="bg-blue-600 hover:bg-blue-500 text-foreground shadow-lg shadow-blue-500/20 px-8"
           disabled={isSubmitting}
         >
           {isSubmitting ? (

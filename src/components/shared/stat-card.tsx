@@ -53,7 +53,7 @@ export function StatCard({ title, value, subtitle, icon, trend, gradient, glassC
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay }}
-      className={`group relative overflow-hidden rounded-2xl border border-white/[0.08] p-6 backdrop-blur-xl transition-all duration-300 hover:border-white/[0.15] hover:shadow-2xl hover:shadow-black/20 ${glassClass || 'bg-[#111a2e]/70'}`}
+      className={`group relative overflow-hidden rounded-2xl border border-border p-6 backdrop-blur-xl transition-all duration-300 hover:border-primary/30 hover:shadow-xl ${glassClass || 'bg-card/70'}`}
     >
       {/* Gradient accent strip at top */}
       <div className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${gradient} opacity-60`} />
@@ -61,21 +61,21 @@ export function StatCard({ title, value, subtitle, icon, trend, gradient, glassC
       {/* Gradient glow background */}
       <div className={`absolute -right-8 -top-8 h-32 w-32 rounded-full bg-gradient-to-br ${gradient} opacity-15 blur-3xl transition-all duration-500 group-hover:opacity-25 group-hover:blur-2xl`} />
       
-      <div className="relative flex items-start justify-between">
-        <div className="space-y-3">
-          <p className="text-sm font-medium text-slate-400">{title}</p>
-          <p className="text-3xl font-bold tracking-tight text-white">{value}</p>
-          {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+      <div className="relative flex items-center justify-between gap-4">
+        <div className="flex-1 min-w-0 space-y-2">
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider truncate">{title}</p>
+          <p className="text-2xl md:text-3xl font-black tracking-tight text-foreground truncate">{value}</p>
+          {subtitle && <p className="text-[10px] text-muted-foreground truncate">{subtitle}</p>}
           {trend && (
-            <div className="flex items-center gap-1.5">
-              <span className={`text-xs font-semibold ${trend.value >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+            <div className="flex items-center gap-1.5 pt-1">
+              <span className={`text-[10px] font-black ${trend.value >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                 {trend.value >= 0 ? '↑' : '↓'} {Math.abs(trend.value)}%
               </span>
-              <span className="text-xs text-slate-500">{trend.label}</span>
+              <span className="text-[10px] text-muted-foreground">{trend.label}</span>
             </div>
           )}
         </div>
-        <div className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} shadow-lg`}>
+        <div className={`flex-shrink-0 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} shadow-lg shadow-${gradient.split('-')[1]}-500/25`}>
           <Icon className="h-6 w-6 text-white" />
         </div>
       </div>
