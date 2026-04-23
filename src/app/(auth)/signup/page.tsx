@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion } from 'framer-motion';
-import { Building2, Eye, EyeOff, Loader2, Lock, Mail, User, Briefcase } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock, Mail, User, Briefcase } from 'lucide-react';
 import { toast } from 'sonner';
 import Link from 'next/link';
 

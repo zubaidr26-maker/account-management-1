@@ -8,6 +8,7 @@ import {
 import { toast } from 'sonner';
 
 import { PageHeader } from '@/components/shared/page-header';
+import { Logo } from '@/components/shared/logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -156,9 +157,7 @@ export default function SettingsPage() {
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="border-2 border-dashed border-border rounded-2xl p-8 flex flex-col items-center justify-center gap-4 bg-accent/30">
-                  <div className="h-20 w-20 rounded-2xl bg-gradient-to-br from-blue-500 to-teal-400 flex items-center justify-center shadow-2xl">
-                    <Building2 className="h-10 w-10 text-foreground" />
-                  </div>
+                  <Logo size="xl" showText={false} />
                   <Button variant="outline" className="h-9 border-border bg-muted/50 text-xs font-bold text-foreground uppercase tracking-wider">
                     <ImageIcon className="h-4 w-4 mr-2" /> Update Logo
                   </Button>

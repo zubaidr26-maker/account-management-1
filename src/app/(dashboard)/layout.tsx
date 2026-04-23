@@ -14,7 +14,6 @@ import {
   LogOut,
   ChevronLeft,
   Menu,
-  Building2,
   Bell,
   Search,
 } from 'lucide-react';
@@ -97,7 +96,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -10 }}
-                  className="flex items-center"
+                  className="flex items-center gap-3"
                 >
                   <Logo size="sm" />
                 </motion.div>
