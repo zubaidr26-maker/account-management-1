@@ -61,7 +61,7 @@ export default function SignupPage() {
       }
 
       toast.success('Account created successfully!', {
-        description: 'Welcome to NCAI. Redirecting to dashboard...',
+        description: 'Welcome to AccuBooks. Redirecting to dashboard...',
       });
       
       // Small delay to ensure session is established

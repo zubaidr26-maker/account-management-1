@@ -88,7 +88,7 @@ const steps = [
 ];
 
 const faqs = [
-  { q: 'How does tax calculation work?', a: 'NCAI automatically calculates Withholding, Income, and Sales taxes based on the rates you configure in settings.' },
+  { q: 'How does tax calculation work?', a: 'AccuBooks automatically calculates Withholding, Income, and Sales taxes based on the rates you configure in settings.' },
   { q: 'Is my data secure?', a: 'Yes. We use Supabase Row Level Security (RLS) and JWT authentication to ensure your financial data is isolated and protected.' },
   { q: 'Can I export to Excel?', a: 'Absolutely. All reports can be exported to Excel, and transaction registers are available in PDF format.' },
 ];
@@ -190,7 +190,7 @@ export default function LandingPage() {
           <div className="rounded-2xl bg-background overflow-hidden border">
             <div className="flex items-center gap-2 px-5 py-3 border-b bg-accent/10">
               <div className="flex gap-1.5"><div className="h-3 w-3 rounded-full bg-rose-500/50" /><div className="h-3 w-3 rounded-full bg-amber-500/50" /><div className="h-3 w-3 rounded-full bg-emerald-500/50" /></div>
-              <div className="flex-1 text-center text-[10px] text-muted-foreground font-mono bg-accent/20 mx-auto max-w-[200px] rounded py-0.5 border">ncai.app/dashboard</div>
+              <div className="flex-1 text-center text-[10px] text-muted-foreground font-mono bg-accent/20 mx-auto max-w-[200px] rounded py-0.5 border">accubooks.app/dashboard</div>
             </div>
             <div className="p-6 bg-gradient-to-br from-background to-accent/20">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -282,7 +282,7 @@ export default function LandingPage() {
           <div><h4 className="font-bold mb-4 uppercase text-xs tracking-widest text-muted-foreground">Legal</h4><div className="flex flex-col gap-2 text-sm text-muted-foreground"><a href="#" className="hover:text-foreground">Privacy</a><a href="#" className="hover:text-foreground">Terms</a><a href="#" className="hover:text-foreground">Security</a></div></div>
         </div>
         <div className="max-w-6xl mx-auto pt-8 border-t flex flex-col md:flex-row justify-between items-center text-xs text-muted-foreground gap-4">
-          <p>© 2026 NCAI. All rights reserved.</p>
+          <p>© 2026 AccuBooks. All rights reserved.</p>
         </div>
       </footer>
     </div>

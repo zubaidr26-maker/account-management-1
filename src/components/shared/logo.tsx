@@ -22,7 +22,7 @@ export function Logo({ className = '', showText = true, size = 'md' }: LogoProps
       <div className="relative overflow-hidden rounded-xl bg-white p-1">
         <Image
           src="/logo.png"
-          alt="NCAI Logo"
+          alt="AccuBooks Logo"
           width={pixelSize}
           height={pixelSize}
           className="object-contain"
@@ -31,7 +31,7 @@ export function Logo({ className = '', showText = true, size = 'md' }: LogoProps
       {showText && (
         <div className="flex flex-col">
           <span className={`font-bold tracking-tight text-foreground ${size === 'lg' || size === 'xl' ? 'text-2xl' : 'text-lg'}`}>
-            NCAI
+            AccuBooks
           </span>
           <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">
             Accounts System

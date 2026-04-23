@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NCAI — Enterprise Finance Manager",
+  title: "AccuBooks — Enterprise Finance Manager",
   description: "Secure and intelligent accounts management for modern organizations.",
 };
 
