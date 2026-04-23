@@ -23,6 +23,7 @@ import { useAppStore } from '@/lib/store';
 import { type Profile } from '@/types/database.types';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { Logo } from '@/components/shared/logo';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -96,15 +97,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -10 }}
-                  className="flex items-center gap-3"
+                  className="flex items-center"
                 >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-teal-400 shadow-lg shadow-blue-500/20">
-                    <Building2 className="h-5 w-5 text-foreground" />
-                  </div>
-                  <div>
-                    <h2 className="text-sm font-bold text-foreground">AccuBooks</h2>
-                    <p className="text-[10px] text-muted-foreground">Finance Manager</p>
-                  </div>
+                  <Logo size="sm" />
                 </motion.div>
               )}
             </AnimatePresence>

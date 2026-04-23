@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AccuBooks — Enterprise Finance Manager",
-  description: "Complete accounts management platform for transactions, tax computation, vendor management, and financial reporting.",
+  title: "NCAI — Enterprise Finance Manager",
+  description: "Secure and intelligent accounts management for modern organizations.",
 };
 
 export default function RootLayout({

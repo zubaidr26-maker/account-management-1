@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { Logo } from '@/components/shared/logo';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -83,10 +84,7 @@ export default function LoginPage() {
         className="z-10 w-full max-w-md"
       >
         <div className="flex flex-col items-center mb-8">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-xl shadow-blue-500/20 mb-4">
-            <Building2 className="h-8 w-8 text-foreground" />
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">AccuBooks</h1>
+          <Logo size="xl" />
           <p className="text-muted-foreground mt-2">Enterprise Accounts Management</p>
         </div>
 

@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { Logo } from '@/components/shared/logo';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -60,7 +61,7 @@ export default function SignupPage() {
       }
 
       toast.success('Account created successfully!', {
-        description: 'Welcome to AccuBooks. Redirecting to dashboard...',
+        description: 'Welcome to NCAI. Redirecting to dashboard...',
       });
       
       // Small delay to ensure session is established
@@ -96,10 +97,7 @@ export default function SignupPage() {
         className="z-10 w-full max-w-lg"
       >
         <div className="flex flex-col items-center mb-6">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-teal-400 shadow-xl shadow-blue-500/20 mb-3">
-            <Building2 className="h-7 w-7 text-foreground" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">AccuBooks</h1>
+          <Logo size="lg" />
         </div>
 
         <Card className="glass-card border-border bg-muted/50 backdrop-blur-xl">
