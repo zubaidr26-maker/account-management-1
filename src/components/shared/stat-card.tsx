@@ -38,7 +38,7 @@ interface StatCardProps {
   title: string;
   value: string;
   subtitle?: string;
-  icon: StatIconName;
+  icon?: StatIconName;
   trend?: { value: number; label: string };
   gradient: string;
   glassClass?: string;
@@ -46,7 +46,7 @@ interface StatCardProps {
 }
 
 export function StatCard({ title, value, subtitle, icon, trend, gradient, glassClass, delay = 0 }: StatCardProps) {
-  const Icon = icons[icon] || TrendingUp;
+  const Icon = icon ? (icons[icon] || TrendingUp) : null;
 
   return (
     <motion.div
@@ -64,7 +64,7 @@ export function StatCard({ title, value, subtitle, icon, trend, gradient, glassC
       <div className="relative flex items-center justify-between gap-4">
         <div className="flex-1 min-w-0 space-y-2">
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider truncate">{title}</p>
-          <p className="text-2xl md:text-3xl font-black tracking-tight text-foreground truncate">{value}</p>
+          <p className="text-lg md:text-xl font-black tracking-tight text-foreground">{value}</p>
           {subtitle && <p className="text-[10px] text-muted-foreground truncate">{subtitle}</p>}
           {trend && (
             <div className="flex items-center gap-1.5 pt-1">
@@ -75,9 +75,11 @@ export function StatCard({ title, value, subtitle, icon, trend, gradient, glassC
             </div>
           )}
         </div>
-        <div className={`flex-shrink-0 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} shadow-lg shadow-${gradient.split('-')[1]}-500/25`}>
-          <Icon className="h-6 w-6 text-white" />
-        </div>
+        {Icon && (
+          <div className={`flex-shrink-0 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} shadow-lg shadow-${gradient.split('-')[1]}-500/25`}>
+            <Icon className="h-6 w-6 text-white" />
+          </div>
+        )}
       </div>
     </motion.div>
   );

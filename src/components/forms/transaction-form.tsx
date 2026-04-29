@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -21,11 +21,11 @@ import {
   Plus
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { getVendors } from '@/lib/actions/vendors';
-import { createTransaction } from '@/lib/actions/transactions.server';
+import { getVendors, createVendor } from '@/lib/actions/vendors';
+import { createTransaction } from '@/lib/actions/transactions';
 import { Vendor } from '@/types/database.types';
 
-import { transactionSchema, type TransactionFormInput } from '@/lib/validations/schemas';
+import { transactionSchema, vendorSchema, type TransactionFormInput } from '@/lib/validations/schemas';
 import { calculateTax, formatCurrency } from '@/lib/utils/helpers';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,8 +41,17 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
-export function TransactionForm() {
+export function TransactionForm({ returnUrl = '/transactions' }: { returnUrl?: string }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [taxDetails, setTaxDetails] = useState({
@@ -54,6 +63,9 @@ export function TransactionForm() {
   });
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [isLoadingVendors, setIsLoadingVendors] = useState(true);
+  const [isAddingVendor, setIsAddingVendor] = useState(false);
+  const [newVendorName, setNewVendorName] = useState('');
+  const [isCreatingVendor, setIsCreatingVendor] = useState(false);
 
   const {
     register,
@@ -82,6 +94,22 @@ export function TransactionForm() {
   const itRate = useWatch({ control, name: 'income_tax' });
   const stRate = useWatch({ control, name: 'sales_tax' });
   const paymentMode = useWatch({ control, name: 'payment_mode' });
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('File size must be less than 5MB');
+        return;
+      }
+      setSelectedFile(file);
+      setValue('document_url', file.name);
+      toast.success(`File "${file.name}" attached`);
+    }
+  };
 
   useEffect(() => {
     const calc = calculateTax(
@@ -93,31 +121,76 @@ export function TransactionForm() {
     setTaxDetails(calc);
   }, [amount, whtRate, itRate, stRate]);
 
-  useEffect(() => {
-    async function fetchVendors() {
-      try {
-        const data = await getVendors();
-        setVendors(data);
-      } catch (error) {
-        toast.error('Failed to load vendors');
-      } finally {
-        setIsLoadingVendors(false);
-      }
+  const fetchVendors = async () => {
+    try {
+      setIsLoadingVendors(true);
+      const data = await getVendors();
+      setVendors(data);
+    } catch (error) {
+      toast.error('Failed to load vendors');
+    } finally {
+      setIsLoadingVendors(false);
     }
+  };
+
+  useEffect(() => {
     fetchVendors();
   }, []);
+
+  const handleQuickAddVendor = async () => {
+    if (!newVendorName.trim()) return;
+    setIsCreatingVendor(true);
+    try {
+      const result = await createVendor({
+        name: newVendorName,
+        type: 'vendor',
+        is_active: true
+      });
+      
+      // Update local vendors list immediately so the Select component can find the new ID
+      setVendors(prev => [result as Vendor, ...prev]);
+      
+      // Select the new vendor
+      setValue('vendor_id', result.id);
+      
+      toast.success('Vendor added successfully');
+      setIsAddingVendor(false);
+      setNewVendorName('');
+      
+      // Refresh the full list in the background
+      fetchVendors();
+    } catch (error) {
+      toast.error('Failed to add vendor');
+    } finally {
+      setIsCreatingVendor(false);
+    }
+  };
 
   const onSubmit = async (data: TransactionFormInput) => {
     setIsSubmitting(true);
     try {
-      await createTransaction({
-        ...data,
-        tax_amount: taxDetails.totalTax,
-        net_payment: taxDetails.netPayment,
-      } as any);
+      const formData = new FormData();
+      
+      // Append all base data
+      Object.entries(data).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          formData.append(key, value.toString());
+        }
+      });
+      
+      // Append calculated tax details
+      formData.append('tax_amount', taxDetails.totalTax.toString());
+      formData.append('net_payment', taxDetails.netPayment.toString());
+      
+      // Append the physical file for server-side processing
+      if (selectedFile) {
+        formData.append('document_file', selectedFile);
+      }
+
+      await createTransaction(formData);
       
       toast.success('Transaction submitted for approval');
-      router.push('/transactions');
+      router.push(returnUrl);
       router.refresh();
     } catch (error: any) {
       toast.error(error.message || 'Failed to submit transaction');
@@ -128,6 +201,13 @@ export function TransactionForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit as any)} className="space-y-8">
+      <input 
+        type="file" 
+        className="hidden" 
+        ref={fileInputRef} 
+        onChange={handleFileChange}
+        accept=".pdf,.png,.jpg,.jpeg"
+      />
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         {/* Left Side: General Info & Payment Details */}
         <div className="lg:col-span-2 space-y-8">
@@ -156,26 +236,43 @@ export function TransactionForm() {
                         name="vendor_id"
                         control={control}
                         render={({ field }) => (
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <SelectTrigger className="bg-muted/50 border-border text-foreground w-full">
-                              <SelectValue placeholder={isLoadingVendors ? "Loading vendors..." : "Select Vendor"} />
-                            </SelectTrigger>
-                            <SelectContent className="bg-card border-border text-foreground min-w-[300px] w-[var(--radix-select-trigger-width)]">
-                              {vendors.map(vendor => (
-                                <SelectItem key={vendor.id} value={vendor.id} className="text-sm">
-                                  <span className="font-medium">{vendor.name}</span>
-                                  {vendor.ntn_number && (
-                                    <span className="ml-2 text-[10px] text-muted-foreground opacity-70">
-                                      (NTN: {vendor.ntn_number})
-                                    </span>
-                                  )}
+                          <div className="flex flex-col gap-2">
+                            <Select 
+                              key={`vendor-select-${vendors.length}`}
+                              onValueChange={(val) => {
+                                if (val === 'ADD_NEW') {
+                                  setIsAddingVendor(true);
+                                } else {
+                                  field.onChange(val);
+                                }
+                              }} 
+                              value={field.value}
+                            >
+                              <SelectTrigger className="bg-muted/50 border-border text-foreground w-full">
+                                <SelectValue placeholder={isLoadingVendors ? "Loading vendors..." : "Select Vendor"} />
+                              </SelectTrigger>
+                              <SelectContent className="bg-card border-border text-foreground min-w-[300px] w-[var(--radix-select-trigger-width)]">
+                                <SelectItem value="ADD_NEW" className="text-blue-400 font-bold border-b border-border/50 mb-1">
+                                  <div className="flex items-center gap-2">
+                                    <Plus className="h-3 w-3" /> Add New Vendor...
+                                  </div>
                                 </SelectItem>
-                              ))}
-                              {vendors.length === 0 && !isLoadingVendors && (
-                                <div className="p-2 text-xs text-muted-foreground text-center">No vendors found. Add one in Vendors section.</div>
-                              )}
-                            </SelectContent>
-                          </Select>
+                                {vendors.map(vendor => (
+                                  <SelectItem key={vendor.id} value={vendor.id} className="text-sm">
+                                    <span className="font-medium">{vendor.name}</span>
+                                    {vendor.ntn_number && (
+                                      <span className="ml-2 text-[10px] text-muted-foreground opacity-70">
+                                        (NTN: {vendor.ntn_number})
+                                      </span>
+                                    )}
+                                  </SelectItem>
+                                ))}
+                                {vendors.length === 0 && !isLoadingVendors && (
+                                  <div className="p-2 text-xs text-muted-foreground text-center">No vendors found.</div>
+                                )}
+                              </SelectContent>
+                            </Select>
+                          </div>
                         )}
                       />
                     </div>
@@ -200,6 +297,7 @@ export function TransactionForm() {
                   className="bg-muted/50 border-border text-foreground min-h-[100px]"
                   {...register('description')}
                 />
+                {errors.description && <p className="text-xs text-red-500">{errors.description.message}</p>}
               </div>
             </CardContent>
           </Card>
@@ -256,6 +354,7 @@ export function TransactionForm() {
                     <div className="space-y-2">
                       <Label className="text-muted-foreground">Cheque No.</Label>
                       <Input placeholder="XXXX-XXXX" className="bg-muted/50 border-border text-foreground" {...register('cheque_no')} />
+                      {errors.cheque_no && <p className="text-xs text-red-500">{errors.cheque_no.message}</p>}
                     </div>
                     <div className="space-y-2">
                       <Label className="text-muted-foreground">Cheque Date</Label>
@@ -277,10 +376,12 @@ export function TransactionForm() {
                     <div className="space-y-2">
                       <Label className="text-muted-foreground">Reference / Trace No.</Label>
                       <Input placeholder="TXN Ref No." className="bg-muted/50 border-border text-foreground" {...register('reference_no')} />
+                      {errors.reference_no && <p className="text-xs text-red-500">{errors.reference_no.message}</p>}
                     </div>
                     <div className="space-y-2">
                       <Label className="text-muted-foreground">Bank Name</Label>
                       <Input placeholder="e.g. Standard Chartered" className="bg-muted/50 border-border text-foreground" {...register('bank_name')} />
+                      {errors.bank_name && <p className="text-xs text-red-500">{errors.bank_name.message}</p>}
                     </div>
                   </motion.div>
                 )}
@@ -296,14 +397,43 @@ export function TransactionForm() {
               <CardDescription className="text-muted-foreground">Upload invoices, receipts, or approval proof (PDF/Img)</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="border-2 border-dashed border-border rounded-2xl p-8 flex flex-col items-center justify-center gap-4 bg-accent/30 hover:bg-accent/60 transition-colors cursor-pointer group">
-                <div className="h-12 w-12 rounded-xl bg-indigo-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Upload className="h-6 w-6 text-indigo-400" />
+              <div 
+                onClick={() => fileInputRef.current?.click()}
+                className={cn(
+                  "border-2 border-dashed border-border rounded-2xl p-8 flex flex-col items-center justify-center gap-4 transition-colors cursor-pointer group",
+                  selectedFile ? "bg-indigo-500/10 border-indigo-500/50" : "bg-accent/30 hover:bg-accent/60"
+                )}
+              >
+                <div className={cn(
+                  "h-12 w-12 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform",
+                  selectedFile ? "bg-indigo-500 text-foreground" : "bg-indigo-500/10 text-indigo-400"
+                )}>
+                  {selectedFile ? <FileText className="h-6 w-6" /> : <Upload className="h-6 w-6" />}
                 </div>
                 <div className="text-center">
-                  <p className="text-sm font-semibold text-foreground">Click to upload or drag and drop</p>
-                  <p className="text-xs text-muted-foreground mt-1">PDF, PNG, JPG (Max 5MB)</p>
+                  <p className="text-sm font-semibold text-foreground">
+                    {selectedFile ? selectedFile.name : "Click to upload or drag and drop"}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {selectedFile ? `${(selectedFile.size / 1024 / 1024).toFixed(2)} MB` : "PDF, PNG, JPG (Max 5MB)"}
+                  </p>
                 </div>
+                {selectedFile && (
+                  <Button 
+                    type="button"
+                    variant="ghost" 
+                    size="sm" 
+                    className="h-8 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedFile(null);
+                      setValue('document_url', '');
+                    }}
+                  >
+                    <X className="h-4 w-4 mr-2" /> Remove File
+                  </Button>
+                )}
+                {errors.document_url && <p className="text-xs text-red-500 mt-2">{errors.document_url.message}</p>}
               </div>
             </CardContent>
           </Card>
@@ -405,6 +535,38 @@ export function TransactionForm() {
           </Card>
         </div>
       </div>
+
+      <Dialog open={isAddingVendor} onOpenChange={setIsAddingVendor}>
+        <DialogContent className="glass-card border-border bg-card text-foreground">
+          <DialogHeader>
+            <DialogTitle>Add New Vendor</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
+              Enter the name of the new vendor or service provider.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <div className="space-y-2">
+              <Label>Vendor Name</Label>
+              <Input 
+                placeholder="Full Legal Name" 
+                value={newVendorName}
+                onChange={(e) => setNewVendorName(e.target.value)}
+                className="bg-muted/50 border-border text-foreground"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddingVendor(false)} className="border-border text-foreground">Cancel</Button>
+            <Button 
+              onClick={handleQuickAddVendor} 
+              disabled={isCreatingVendor || !newVendorName}
+              className="bg-blue-600 hover:bg-blue-500 text-foreground"
+            >
+              {isCreatingVendor ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Create & Select'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </form>
   );
 }

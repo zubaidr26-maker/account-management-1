@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { 
   Building2, 
@@ -45,6 +45,7 @@ export function VendorForm({ initialData }: VendorFormProps) {
 
   const {
     register,
+    control,
     handleSubmit,
     setValue,
     reset,
@@ -52,7 +53,16 @@ export function VendorForm({ initialData }: VendorFormProps) {
   } = useForm<VendorFormData>({
     resolver: zodResolver(vendorSchema),
     defaultValues: {
+      name: '',
       type: 'vendor',
+      nic_number: '',
+      ntn_number: '',
+      bank_name: '',
+      account_number: '',
+      contact_person: '',
+      phone: '',
+      email: '',
+      address: '',
     },
   });
 
@@ -61,14 +71,14 @@ export function VendorForm({ initialData }: VendorFormProps) {
       reset({
         name: initialData.name,
         type: initialData.type as any,
-        nic_number: initialData.nic_number || undefined,
-        ntn_number: initialData.ntn_number || undefined,
-        bank_name: initialData.bank_name || undefined,
-        account_number: initialData.account_number || undefined,
-        contact_person: initialData.contact_person || undefined,
-        phone: initialData.phone || undefined,
-        email: initialData.email || undefined,
-        address: initialData.address || undefined,
+        nic_number: initialData.nic_number || '',
+        ntn_number: initialData.ntn_number || '',
+        bank_name: initialData.bank_name || '',
+        account_number: initialData.account_number || '',
+        contact_person: initialData.contact_person || '',
+        phone: initialData.phone || '',
+        email: initialData.email || '',
+        address: initialData.address || '',
       });
     }
   }, [initialData, reset]);
@@ -115,19 +125,25 @@ export function VendorForm({ initialData }: VendorFormProps) {
 
             <div className="space-y-2">
               <Label className="text-muted-foreground">Vendor Type</Label>
-              <Select 
-                onValueChange={(val) => setValue('type', val as any)} 
-                defaultValue={initialData?.type || 'vendor'}
-                value={initialData ? undefined : undefined} // Allow hook-form to control if needed, but simple for now
-              >
-                <SelectTrigger className="bg-muted/50 border-border text-foreground">
-                  <SelectValue placeholder="Select Type" />
-                </SelectTrigger>
-                <SelectContent className="bg-card border-border text-foreground">
-                  <SelectItem value="vendor">Product Vendor</SelectItem>
-                  <SelectItem value="service_provider">Service Provider</SelectItem>
-                </SelectContent>
-              </Select>
+              <Controller
+                name="type"
+                control={control}
+                render={({ field }) => (
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value}
+                    defaultValue={field.value}
+                  >
+                    <SelectTrigger className="bg-muted/50 border-border text-foreground">
+                      <SelectValue placeholder="Select Type" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-card border-border text-foreground">
+                      <SelectItem value="vendor">Product Vendor</SelectItem>
+                      <SelectItem value="service_provider">Service Provider</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
               {errors.type && <p className="text-xs text-red-500">{errors.type.message}</p>}
             </div>
 
@@ -135,10 +151,12 @@ export function VendorForm({ initialData }: VendorFormProps) {
               <div className="space-y-2">
                 <Label className="text-muted-foreground text-xs uppercase tracking-wider">NIC Number</Label>
                 <Input placeholder="XXXXX-XXXXXXX-X" className="bg-muted/50 border-border text-foreground text-xs" {...register('nic_number')} />
+                {errors.nic_number && <p className="text-[10px] text-red-500">{errors.nic_number.message}</p>}
               </div>
               <div className="space-y-2">
                 <Label className="text-muted-foreground text-xs uppercase tracking-wider">NTN Number</Label>
                 <Input placeholder="1234567-8" className="bg-muted/50 border-border text-foreground text-xs" {...register('ntn_number')} />
+                {errors.ntn_number && <p className="text-[10px] text-red-500">{errors.ntn_number.message}</p>}
               </div>
             </div>
           </CardContent>
@@ -155,16 +173,19 @@ export function VendorForm({ initialData }: VendorFormProps) {
             <div className="space-y-2">
               <Label className="text-muted-foreground">Contact Person</Label>
               <Input placeholder="Name of representative" className="bg-muted/50 border-border text-foreground" {...register('contact_person')} />
+              {errors.contact_person && <p className="text-xs text-red-500">{errors.contact_person.message}</p>}
             </div>
 
             <div className="space-y-2">
               <Label className="text-muted-foreground">Email Address</Label>
               <Input type="email" placeholder="vendor@example.com" className="bg-muted/50 border-border text-foreground" {...register('email')} />
+              {errors.email && <p className="text-xs text-red-500">{errors.email.message}</p>}
             </div>
 
             <div className="space-y-2">
               <Label className="text-muted-foreground">Phone Number</Label>
               <Input placeholder="+92 3XX XXXXXXX" className="bg-muted/50 border-border text-foreground" {...register('phone')} />
+              {errors.phone && <p className="text-xs text-red-500">{errors.phone.message}</p>}
             </div>
           </CardContent>
         </Card>
@@ -181,10 +202,12 @@ export function VendorForm({ initialData }: VendorFormProps) {
               <div className="space-y-2">
                 <Label className="text-muted-foreground">Bank Name</Label>
                 <Input placeholder="e.g. HBL, Standard Chartered" className="bg-muted/50 border-border text-foreground" {...register('bank_name')} />
+                {errors.bank_name && <p className="text-xs text-red-500">{errors.bank_name.message}</p>}
               </div>
               <div className="space-y-2">
                 <Label className="text-muted-foreground">Account Number / IBAN</Label>
                 <Input placeholder="Account or IBAN" className="bg-muted/50 border-border text-foreground font-mono" {...register('account_number')} />
+                {errors.account_number && <p className="text-xs text-red-500">{errors.account_number.message}</p>}
               </div>
             </div>
             
@@ -193,6 +216,7 @@ export function VendorForm({ initialData }: VendorFormProps) {
                 <MapPin className="h-3 w-3" /> Office Address
               </Label>
               <Textarea placeholder="Full office address..." className="bg-muted/50 border-border text-foreground min-h-[80px]" {...register('address')} />
+              {errors.address && <p className="text-xs text-red-500">{errors.address.message}</p>}
             </div>
           </CardContent>
         </Card>

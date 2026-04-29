@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
-import { getVendors } from '@/lib/actions/vendors.server';
+import { getVendors } from '@/lib/actions/vendors';
 import { VendorsList } from '@/components/vendors/vendors-list';
 
 export const dynamic = 'force-dynamic';

@@ -22,23 +22,14 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-8 pb-10">
       <PageHeader 
-        title="Financial Overview" 
-        description="Monitor real-time transactions, dispersal trends, and approval status."
+        title="Admin Control Center" 
+        description="Global organization-wide financial monitoring and system administration."
       >
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground font-medium bg-muted/50 px-3 py-1.5 rounded-lg border border-border uppercase tracking-wider">
-            FY 2025-26
-          </span>
-          <Link href="/reports">
-            <Button variant="outline" className="h-10 border-border bg-muted/50 text-foreground hover:bg-muted">
-              Export Report
-            </Button>
-          </Link>
-          <Link href="/transactions/new">
-            <Button className="h-10 bg-gradient-to-r from-blue-600 to-teal-500 text-foreground shadow-lg shadow-blue-500/20">
-              Create Transaction
-            </Button>
-          </Link>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 rounded-xl border border-blue-500/20 bg-blue-500/5 px-3 py-1.5">
+            <div className="h-2 w-2 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]" />
+            <span className="text-[10px] font-bold uppercase tracking-widest text-blue-500">Global Oversight</span>
+          </div>
         </div>
       </PageHeader>
 
@@ -48,7 +39,6 @@ export default async function DashboardPage() {
           title="Total Transactions"
           value={formatCurrency(totalTransactions)}
           subtitle="Total volume this year"
-          icon="arrow-right-left"
           trend={{ value: 12.5, label: 'vs last month' }}
           gradient="from-blue-500 to-cyan-500"
           glassClass="glass-blue"
@@ -58,7 +48,6 @@ export default async function DashboardPage() {
           title="Total Disbursed"
           value={formatCurrency(totalDisbursed)}
           subtitle="Net payments processed"
-          icon="banknote"
           trend={{ value: 8.2, label: 'vs last month' }}
           gradient="from-emerald-500 to-teal-500"
           glassClass="glass-emerald"
@@ -68,7 +57,6 @@ export default async function DashboardPage() {
           title="Tax Deducted"
           value={formatCurrency(totalTaxDeducted)}
           subtitle="Withholding, Sales, Income"
-          icon="receipt"
           trend={{ value: 4.1, label: 'vs last month' }}
           gradient="from-amber-500 to-orange-500"
           glassClass="glass-amber"
@@ -78,7 +66,6 @@ export default async function DashboardPage() {
           title="Pending Approvals"
           value={pendingApprovals.toString()}
           subtitle="Requires immediate action"
-          icon="clock"
           trend={{ value: -15.4, label: 'backlog reduced' }}
           gradient="from-rose-500 to-pink-500"
           glassClass="glass-rose"

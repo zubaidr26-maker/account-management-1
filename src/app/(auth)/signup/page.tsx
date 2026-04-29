@@ -5,12 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion } from 'framer-motion';
-import { Eye, EyeOff, Loader2, Lock, Mail, User, Briefcase } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react';
 import { toast } from 'sonner';
 import Link from 'next/link';
+import { signIn } from 'next-auth/react';
 
 import { signupSchema, type SignupFormData } from '@/lib/validations/schemas';
-import { createClient } from '@/lib/supabase/client';
+import { registerUser } from '@/lib/actions/users';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,7 +21,6 @@ import { Logo } from '@/components/shared/logo';
 
 export default function SignupPage() {
   const router = useRouter();
-  const supabase = createClient();
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -34,41 +34,43 @@ export default function SignupPage() {
       fullName: '',
       email: '',
       password: '',
-      department: '',
     },
   });
 
   const onSubmit = async (data: SignupFormData) => {
     setIsLoading(true);
     try {
-      // 1. Sign up the user
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: data.email,
-        password: data.password,
-        options: {
-          data: {
-            full_name: data.fullName,
-            department: data.department,
-          },
-        },
-      });
+      // 1. Register the user in MySQL
+      const result = await registerUser(data);
 
-      if (authError) {
+      if (!result.success) {
         toast.error('Registration failed', {
-          description: authError.message,
+          description: result.error,
         });
         return;
       }
 
       toast.success('Account created successfully!', {
-        description: 'Welcome to AccuBooks. Redirecting to dashboard...',
+        description: 'Logging you in...',
       });
       
-      // Small delay to ensure session is established
-      setTimeout(() => {
-        router.push('/dashboard');
-        router.refresh();
-      }, 1500);
+      // 2. Automatically log them in
+      const loginResult = await signIn('credentials', {
+        email: data.email,
+        password: data.password,
+        redirect: false,
+      });
+
+      if (loginResult?.error) {
+        toast.error('Auto-login failed', {
+          description: 'Please sign in manually.',
+        });
+        router.push('/login');
+        return;
+      }
+
+      router.push('/');
+      router.refresh();
       
     } catch (error) {
       toast.error('An unexpected error occurred');
@@ -79,12 +81,10 @@ export default function SignupPage() {
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-background border-none flex items-center justify-center p-4">
-      {/* Theme Toggle in Auth Pages */}
       <div className="absolute top-4 right-4 z-50">
         <ThemeToggle />
       </div>
 
-      {/* Background Orbs */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/10 rounded-full blur-[120px]" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-teal-500/10 rounded-full blur-[120px]" />
@@ -109,40 +109,21 @@ export default function SignupPage() {
           </CardHeader>
           <form onSubmit={handleSubmit(onSubmit)}>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="fullName" className="text-muted-foreground text-xs uppercase tracking-wide">Full Name</Label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="fullName"
-                      placeholder="Ahmed Raza"
-                      className="pl-10 bg-muted/50 border-border text-foreground placeholder:text-slate-600 h-10 text-sm"
-                      {...register('fullName')}
-                      disabled={isLoading}
-                    />
-                  </div>
-                  {errors.fullName && (
-                    <p className="text-[10px] font-medium text-red-500">{errors.fullName.message}</p>
-                  )}
+              <div className="space-y-2">
+                <Label htmlFor="fullName" className="text-muted-foreground text-xs uppercase tracking-wide">Full Name</Label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="fullName"
+                    placeholder="Ahmed Raza"
+                    className="pl-10 bg-muted/50 border-border text-foreground placeholder:text-slate-600 h-10 text-sm"
+                    {...register('fullName')}
+                    disabled={isLoading}
+                  />
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="department" className="text-muted-foreground text-xs uppercase tracking-wide">Department</Label>
-                  <div className="relative">
-                    <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="department"
-                      placeholder="Finance"
-                      className="pl-10 bg-muted/50 border-border text-foreground placeholder:text-slate-600 h-10 text-sm"
-                      {...register('department')}
-                      disabled={isLoading}
-                    />
-                  </div>
-                  {errors.department && (
-                    <p className="text-[10px] font-medium text-red-500">{errors.department.message}</p>
-                  )}
-                </div>
+                {errors.fullName && (
+                  <p className="text-[10px] font-medium text-red-500">{errors.fullName.message}</p>
+                )}
               </div>
 
               <div className="space-y-2">

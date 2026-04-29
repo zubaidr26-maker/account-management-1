@@ -23,14 +23,9 @@ export function Logo({ className = '', showText = true, size = 'md' }: LogoProps
         <NcaiLogo size={pixelSize} />
       </div>
       {showText && (
-        <div className="flex flex-col">
-          <span className={`font-bold tracking-tight text-foreground ${size === 'lg' || size === 'xl' ? 'text-2xl' : 'text-lg'}`}>
-            RecruitMe
-          </span>
-          <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">
-            Online Recruitment System
-          </span>
-        </div>
+        <span className={`font-bold tracking-tight text-foreground ${size === 'lg' || size === 'xl' ? 'text-2xl' : 'text-lg'}`}>
+          AccuBooks
+        </span>
       )}
     </Link>
   );

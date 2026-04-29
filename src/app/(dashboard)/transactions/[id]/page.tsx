@@ -19,7 +19,10 @@ import {
   Download, 
   Trash2,
   AlertCircle,
-  Loader2
+  Loader2,
+  Paperclip,
+  Eye,
+  ExternalLink
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -44,6 +47,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 import { getTransactionById, updateTransactionStatus, deleteTransaction } from '@/lib/actions/transactions';
+import { getOrganizationSettings } from '@/lib/actions/settings';
 import { formatCurrency, formatDate, getPaymentModeLabel } from '@/lib/utils/helpers';
 import { exportTransactionsPDF } from '@/lib/utils/export';
 import { Transaction } from '@/types/database.types';
@@ -60,12 +64,17 @@ export default function TransactionDetailPage({ params }: PageProps) {
   const [isActionLoading, setIsActionLoading] = useState(false);
   const [remarks, setRemarks] = useState('');
   const [showApprovalBox, setShowApprovalBox] = useState(false);
+  const [orgSettings, setOrgSettings] = useState<any>(null);
 
   useEffect(() => {
     async function loadData() {
       try {
-        const data = await getTransactionById(id);
-        setTransaction(data);
+        const [txnData, orgData] = await Promise.all([
+          getTransactionById(id),
+          getOrganizationSettings().catch(() => null)
+        ]);
+        setTransaction(txnData);
+        setOrgSettings(orgData);
       } catch (error) {
         toast.error('Transaction not found');
         router.push('/transactions');
@@ -136,7 +145,7 @@ export default function TransactionDetailPage({ params }: PageProps) {
           <Button 
             variant="outline" 
             className="h-10 border-border bg-muted/50 text-foreground hover:bg-muted"
-            onClick={() => exportTransactionsPDF([transaction], `Transaction_${transaction.transaction_no}`)}
+            onClick={() => exportTransactionsPDF([transaction], `Transaction_${transaction.transaction_no}`, orgSettings)}
           >
             <Download className="mr-2 h-4 w-4" /> Export PDF
           </Button>
@@ -375,6 +384,65 @@ export default function TransactionDetailPage({ params }: PageProps) {
               )}
             </CardContent>
           </Card>
+          
+          {/* Supporting Documents Section */}
+          {transaction.document_url && (
+            <Card className="glass-card border-border bg-muted/50 backdrop-blur-xl overflow-hidden">
+              <CardHeader className="bg-indigo-500/5 border-b border-border">
+                <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-400 flex items-center gap-2">
+                  <Paperclip className="h-3.5 w-3.5" /> Supporting Documents
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-4">
+                <div className="p-3 rounded-xl bg-accent/30 border border-border flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="h-9 w-9 rounded-lg bg-indigo-500/10 flex items-center justify-center border border-indigo-500/20">
+                      <FileText className="h-5 w-5 text-indigo-400" />
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-[11px] font-bold text-foreground truncate max-w-[120px]">
+                        {transaction.document_url}
+                      </span>
+                      <span className="text-[9px] text-muted-foreground uppercase font-black tracking-tighter">Attachment</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="h-8 px-2 text-[10px] bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"
+                      onClick={() => {
+                        const url = transaction.document_url?.startsWith('http') 
+                          ? transaction.document_url 
+                          : `/${transaction.document_url}`;
+                        window.open(url, '_blank');
+                      }}
+                    >
+                      <Eye className="h-3 w-3 mr-1" /> View
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="h-8 px-2 text-[10px] bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20"
+                      onClick={() => {
+                        const url = transaction.document_url?.startsWith('http') 
+                          ? transaction.document_url 
+                          : `/${transaction.document_url}`;
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = transaction.document_url || 'document';
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                      }}
+                    >
+                      <Download className="h-3 w-3 mr-1" /> Save
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Audit Timeline */}
           <Card className="glass-card border-border bg-muted/50 backdrop-blur-xl">

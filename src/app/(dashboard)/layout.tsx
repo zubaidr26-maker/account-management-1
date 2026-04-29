@@ -15,68 +15,48 @@ import {
   ChevronLeft,
   Menu,
   Bell,
-  Search,
 } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
+import { useSession, signOut } from 'next-auth/react';
 import { useAppStore } from '@/lib/store';
-import { type Profile } from '@/types/database.types';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Logo } from '@/components/shared/logo';
+import { GlobalSearch } from '@/components/shared/global-search';
 
 const navigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Transactions', href: '/transactions', icon: ArrowRightLeft },
-  { name: 'Vendors', href: '/vendors', icon: Users2 },
-  { name: 'Reports', href: '/reports', icon: FileBarChart },
-  { name: 'Users', href: '/users', icon: UserCog, adminOnly: true },
-  { name: 'Settings', href: '/settings', icon: Settings, adminOnly: true },
+  { name: 'Control Center', href: '/dashboard', icon: LayoutDashboard },
+  { name: 'Global Ledger', href: '/transactions', icon: ArrowRightLeft },
+  { name: 'Approval Queue', href: '/transactions?status=pending', icon: Bell },
+  { name: 'Global Vendors', href: '/vendors', icon: Users2 },
+  { name: 'System Reports', href: '/reports', icon: FileBarChart },
+  { name: 'User Directory', href: '/users', icon: UserCog },
+  { name: 'System Settings', href: '/settings', icon: Settings },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const supabase = createClient();
-  const { user, setUser, sidebarOpen, toggleSidebar } = useAppStore();
-  const [pendingCount] = useState(3);
+  const { data: session, status } = useSession();
+  const { sidebarOpen, toggleSidebar } = useAppStore();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    
-    const fetchProfile = async () => {
-      const { data: { user: authUser } } = await supabase.auth.getUser();
-      if (!authUser) {
-        router.push('/login');
-        return;
-      }
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', authUser.id)
-        .single();
-      
-      if (profile) {
-        setUser(profile as Profile);
-      }
-    };
-    fetchProfile();
-  }, [supabase, router, setUser]);
+    if (status === 'unauthenticated') {
+      router.push('/login');
+    } else if (status === 'authenticated' && (session?.user as any)?.role !== 'admin') {
+      router.push('/finance');
+    }
+  }, [status, session, router]);
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
-    router.push('/login');
+    await signOut({ redirect: true, callbackUrl: '/login' });
   };
 
-  const filteredNav = navigation.filter(
-    (item) => !item.adminOnly || user?.role === 'admin'
-  );
-
-  // Avoid hydration mismatch by waiting for mount for user-specific parts
-  const displayName = mounted ? (user?.full_name || 'Finance Professional') : 'User';
-  const displayRole = mounted ? (user?.role || 'authorized') : 'loading...';
-  const initials = mounted ? (user?.full_name?.split(' ').map(n => n[0]).join('') || 'U') : 'U';
+  const user = session?.user;
+  const displayName = mounted ? (user?.name || 'Finance Professional') : 'User';
+  const displayRole = mounted ? ((user as any)?.role || 'authorized') : 'loading...';
+  const initials = mounted ? (user?.name?.split(' ').map(n => n[0]).join('') || 'U') : 'U';
 
   return (
     <div className="flex h-screen overflow-hidden bg-background text-foreground">
@@ -88,7 +68,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           transition={{ duration: 0.3, ease: 'easeInOut' }}
           className="relative z-30 flex flex-col border-r border-border bg-sidebar backdrop-blur-2xl"
         >
-          {/* Logo & Toggle */}
+          {/* Header & Toggle */}
           <div className="flex h-16 items-center justify-between px-4">
             <AnimatePresence mode="wait">
               {sidebarOpen && (
@@ -96,7 +76,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -10 }}
-                  className="flex items-center gap-3"
                 >
                   <Logo size="sm" />
                 </motion.div>
@@ -111,8 +90,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
 
           {/* Navigation */}
-          <nav className="mt-4 flex-1 space-y-1 px-3">
-            {filteredNav.map((item) => {
+          <nav className="mt-1 flex-1 space-y-1 px-3">
+            {navigation.map((item) => {
               const isActive = pathname.startsWith(item.href);
               return (
                 <Link
@@ -166,7 +145,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     className="flex-1 overflow-hidden"
                   >
                     <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
-                    <p className="truncate text-xs capitalize text-muted-foreground">{displayRole}</p>
+                    <p className="truncate text-[10px] text-muted-foreground uppercase tracking-tight font-medium opacity-70">System Administrator</p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -188,23 +167,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top Bar */}
         <header className="flex h-16 items-center justify-between border-b border-border bg-background/80 px-6 backdrop-blur-xl">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search transactions, vendors..."
-              className="h-10 w-full rounded-xl border border-border bg-background pl-10 pr-4 text-sm text-foreground placeholder-muted-foreground outline-none transition-all focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/20"
-            />
-          </div>
+          <GlobalSearch />
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <button className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
               <Bell className="h-5 w-5" />
-              {pendingCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-blue-500 text-[10px] font-bold text-foreground">
-                  {pendingCount}
-                </span>
-              )}
             </button>
             <div className="hidden md:flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2">
               <div className="h-2 w-2 rounded-full bg-emerald-400 shadow-lg shadow-emerald-400/50" />

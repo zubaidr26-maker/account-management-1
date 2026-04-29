@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import Link from 'next/link';
 
 import { loginSchema, type LoginFormData } from '@/lib/validations/schemas';
-import { createClient } from '@/lib/supabase/client';
+import { signIn } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,7 +21,6 @@ import { Logo } from '@/components/shared/logo';
 
 export default function LoginPage() {
   const router = useRouter();
-  const supabase = createClient();
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -40,22 +39,31 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const result = await signIn('credentials', {
         email: data.email,
         password: data.password,
+        redirect: false,
       });
 
-      if (error) {
+      if (result?.error) {
         toast.error('Invalid credentials', {
-          description: error.message,
+          description: 'Please check your email and password.',
         });
         return;
       }
 
       toast.success('Login successful', {
-        description: 'Redirecting to your dashboard...',
+        description: 'Redirecting to your workspace...',
       });
-      router.push('/dashboard');
+      
+      // We can't easily get the role here from the result of signIn if redirect is false
+      // But we can trigger a refresh and let the middleware handle it, 
+      // or we can fetch the session or just let the middleware catch the /dashboard push.
+      // However, to be precise, we can check the user role if we fetch it.
+      // For now, pushing to /dashboard is fine because middleware will intercept and redirect non-admins.
+      // But let's try to be proactive.
+      // Redirect to root and let middleware handle role-based routing
+      router.push('/');
       router.refresh();
     } catch (error) {
       toast.error('An unexpected error occurred');

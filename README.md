@@ -1,43 +1,46 @@
-# AccuBooks - Enterprise Accounts Management System
+# AccuBooks - Enterprise Accounts Management System (Local Edition)
 
-A premium, full-stack financial management platform built with Next.js 14 and Supabase.
+A premium, full-stack financial management platform built with Next.js 14 and Local MySQL.
 
 ## 🚀 Key Features
 - **Intuitive Dashboard**: Real-time financial KPIs, disbursement trends, and payment distribution charts.
-- **Transaction Management**: Advanced form with auto-calculating tax (WHT, Income, Sales Tax) and smart payment mode fields.
+- **Transaction Management**: Advanced form with auto-calculating tax (WHT, Income, Sales Tax).
 - **Vendor Management**: Centralized database for vendors and service providers with tax & bank details.
 - **Intelligence Reports**: Deep-filtered reports for Transaction Registers, Tax Summaries, and Vendor Balances.
-- **Role-Based Access**: 
+- **Role-Based Access (NextAuth.js)**: 
   - `Admin`: Full control, approvals, user management.
   - `Accountant`: Create/Edit transactions, view records.
   - `Viewer`: Read-only access to scoped data.
-- **Audit Logging**: Complete trail of every insertion, update, and deletion across the system.
+- **Local Data Persistence**: Powered by MySQL and Prisma ORM for lightning-fast local performance.
 
 ## 🛠 Tech Stack
 - **Frontend**: Next.js 14 (App Router), TypeScript, Tailwind CSS, Framer Motion.
 - **UI Components**: shadcn/ui.
-- **Charts**: Recharts.
-- **Backend/DB**: Supabase (PostgreSQL, Auth, RLS).
+- **Database**: Local MySQL.
+- **ORM**: Prisma.
+- **Authentication**: NextAuth.js (Auth.js v5).
 - **Validation**: Zod + React Hook Form.
 
 ## ⚙️ Setup Instructions
 
-### 1. Supabase Initialization
-- Create a new Supabase project.
-- Run the SQL script found in `supabase_schema.sql` in the Supabase SQL Editor.
-- Run the SQL script found in `seed_data.sql` to populate initial tax categories and mock vendors.
+### 1. MySQL Setup
+- Install **MySQL Community Server** and **MySQL Workbench**.
+- Create a new schema named `accubook`.
+- Set your root password.
 
 ### 2. Environment Variables
-Create a `.env.local` file in the root directory and add the following:
+Create a `.env` file (copied from `.env.local`) and configure:
 ```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+DATABASE_URL="mysql://root:YOUR_PASSWORD@localhost:3306/accubook"
+AUTH_SECRET="your-secret-here"
+NEXTAUTH_URL="http://localhost:3000"
 ```
 
-### 3. Install Dependencies
+### 3. Initialize Database
 ```bash
 npm install
+npx prisma db push
+node prisma/seed.js
 ```
 
 ### 4. Run Development Server
@@ -45,14 +48,17 @@ npm install
 npm run dev
 ```
 
+## 🔑 Initial Credentials
+After running the seed script, use these to log in:
+- **Email**: `admin@accubooks.com`
+- **Password**: `admin123`
+
 ## 📂 Project Structure
 - `/app`: Next.js App Router (Auth, Dashboard, Transactions, Vendors, Reports, Settings).
-- `/components/shared`: Reusable premium UI components (StatCards, PageHeaders, etc.).
-- `/components/forms`: Complex form logic (Transaction & Vendor forms).
-- `/lib/supabase`: Server and Client configuration for Supabase SSR.
-- `/lib/utils`: Helpers for currency, tax, and date formatting.
-- `/types`: Comprehensive TypeScript definitions.
+- `/lib/db.ts`: Prisma database client.
+- `/lib/auth.ts`: NextAuth configuration.
+- `/lib/actions`: Server actions for database operations.
+- `/prisma`: Database schema and seed scripts.
 
 ## 🔒 Security
-The system uses **Supabase Row Level Security (RLS)** to ensure data integrity. Accountants cannot approve their own transactions, and Viewers can never modify data. All sensitive mutations are logged in the `audit_logs` table via database triggers.
-
+The system uses **NextAuth middleware** for authentication and **Next.js Server Actions** for secure database mutations. All operations are protected by role-based checks.

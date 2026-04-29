@@ -1,96 +1,80 @@
-import { createClient } from '@/lib/supabase/client';
-import { Vendor, VendorFormData } from '@/types/database.types';
+'use server';
+
+import { prisma } from '@/lib/db';
+import { serialize } from '@/lib/utils/serialize';
 
 export async function getVendors() {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('vendors')
-    .select('*')
-    .order('name', { ascending: true });
-
-  if (error) {
-    console.error('Error fetching vendors:', error.message, error.details);
+  try {
+    const vendors = await prisma.vendor.findMany({
+      orderBy: { name: 'asc' },
+    });
+    return serialize(vendors);
+  } catch (error: any) {
+    console.error('Error fetching vendors:', error.message);
     throw error;
   }
-
-  return data as Vendor[];
 }
 
 export async function getVendorDetails(id: string) {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('vendors')
-    .select('*')
-    .eq('id', id)
-    .single();
-
-  if (error) {
+  try {
+    const vendor = await prisma.vendor.findUnique({
+      where: { id },
+    });
+    
+    if (!vendor) throw new Error('Vendor not found');
+    return serialize(vendor);
+  } catch (error: any) {
     console.error('Error fetching vendor:', error.message);
     throw error;
   }
-
-  return data as Vendor;
 }
 
-export async function createVendor(formData: VendorFormData) {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('vendors')
-    .insert([formData])
-    .select()
-    .single();
-
-  if (error) {
+export async function createVendor(formData: any) {
+  try {
+    const vendor = await prisma.vendor.create({
+      data: formData,
+    });
+    return serialize(vendor);
+  } catch (error: any) {
     console.error('Error creating vendor:', error);
     throw error;
   }
-
-  return data;
 }
 
-export async function updateVendor(id: string, formData: Partial<VendorFormData>) {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('vendors')
-    .update(formData)
-    .eq('id', id)
-    .select()
-    .single();
-
-  if (error) {
+export async function updateVendor(id: string, formData: any) {
+  try {
+    const vendor = await prisma.vendor.update({
+      where: { id },
+      data: formData,
+    });
+    return serialize(vendor);
+  } catch (error: any) {
     console.error('Error updating vendor:', error);
     throw error;
   }
-
-  return data;
 }
 
 export async function deleteVendor(id: string) {
-  const supabase = createClient();
-  const { error } = await supabase
-    .from('vendors')
-    .delete()
-    .eq('id', id);
-
-  if (error) {
+  try {
+    await prisma.vendor.delete({
+      where: { id },
+    });
+    return { success: true };
+  } catch (error: any) {
     console.error('Error deleting vendor:', error);
     throw error;
   }
 }
 
 export async function toggleVendorStatus(id: string, isActive: boolean) {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('vendors')
-    .update({ is_active: isActive })
-    .eq('id', id)
-    .select()
-    .maybeSingle();
-
-  if (error) {
+  try {
+    const vendor = await prisma.vendor.update({
+      where: { id },
+      data: { is_active: isActive },
+    });
+    return serialize(vendor);
+  } catch (error: any) {
     console.error('Error toggling vendor status:', error);
     throw error;
   }
-
-  return data;
 }

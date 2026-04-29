@@ -23,6 +23,7 @@ import { formatCurrency } from '@/lib/utils/helpers';
 import { exportToExcel, exportTransactionsPDF } from '@/lib/utils/export';
 import { getReportData } from '@/lib/actions/reports';
 import { getVendors } from '@/lib/actions/vendors';
+import { getOrganizationSettings } from '@/lib/actions/settings';
 import { toast } from 'sonner';
 
 const reportTypes = [
@@ -40,9 +41,11 @@ export default function ReportsPage() {
   const [vendors, setVendors] = useState<any[]>([]);
   const [reportData, setReportData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [orgSettings, setOrgSettings] = useState<any>(null);
 
   useEffect(() => {
     getVendors().then(setVendors).catch(() => {});
+    getOrganizationSettings().then(setOrgSettings).catch(() => {});
     handleGenerate();
   }, []);
 
@@ -64,7 +67,7 @@ export default function ReportsPage() {
     const reportTitle = reportTypes.find(r => r.id === activeReport)?.title || 'Report';
 
     if (activeReport === 'register') {
-      exportTransactionsPDF(reportData.transactions, reportTitle);
+      exportTransactionsPDF(reportData.transactions, reportTitle, orgSettings);
     } else if (activeReport === 'vendor') {
       const data = reportData.vendorSummary.map((v: any) => ({
         'Vendor': v.name,

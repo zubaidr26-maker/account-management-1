@@ -89,7 +89,7 @@ const steps = [
 
 const faqs = [
   { q: 'How does tax calculation work?', a: 'AccuBooks automatically calculates Withholding, Income, and Sales taxes based on the rates you configure in settings.' },
-  { q: 'Is my data secure?', a: 'Yes. We use Supabase Row Level Security (RLS) and JWT authentication to ensure your financial data is isolated and protected.' },
+  { q: 'Is my data secure?', a: 'Yes. We use NextAuth.js and industry-standard password hashing to ensure your financial data is fully protected and isolated.' },
   { q: 'Can I export to Excel?', a: 'Absolutely. All reports can be exported to Excel, and transaction registers are available in PDF format.' },
 ];
 
@@ -251,7 +251,7 @@ export default function LandingPage() {
           <div className="h-20 w-20 flex-shrink-0 bg-emerald-500/20 rounded-2xl flex items-center justify-center"><ShieldCheck className="h-10 w-10 text-emerald-500" /></div>
           <div>
             <h2 className="text-3xl font-black mb-4">Enterprise-Grade Security</h2>
-            <p className="text-muted-foreground leading-relaxed">Built on Supabase with Row Level Security (RLS), your financial data is fully isolated, encrypted, and accessible only to authorized roles.</p>
+            <p className="text-muted-foreground leading-relaxed">Built with NextAuth.js and local MySQL, your financial data is fully isolated, encrypted, and accessible only to authorized roles.</p>
           </div>
         </div>
       </section>

@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. User Profiles (Replacing auth.users and public.profiles)
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String    // Will store hashed password using bcrypt
+  full_name     String
+  role          String    @default("user") // admin, user
+  department    String?
+  avatar_url    String?
+  is_active     Boolean   @default(true)
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+
+  created_transactions  Transaction[] @relation("CreatedBy")
+  approved_transactions Transaction[] @relation("ApprovedBy")
+  audit_logs            AuditLog[]
+
+  @@map("users")
+}
+
+// 2. Vendors / Service Providers
+model Vendor {
+  id             String   @id @default(cuid())
+  name           String
+  type           String   @default("vendor") // vendor, service_provider
+  nic_number     String?
+  ntn_number     String?
+  bank_name      String?
+  account_number String?
+  contact_person String?
+  phone          String?
+  email          String?
+  address        String?  @db.Text
+  is_active      Boolean  @default(true)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  transactions Transaction[]
+
+  @@map("vendors")
+}
+
+// 3. Transactions
+model Transaction {
+  id                    String    @id @default(cuid())
+  transaction_date      DateTime  @default(now())
+  transaction_no        String    @unique
+  payment_mode          String    @default("bank_transfer") // cash, cheque, online, bank_transfer, draft
+  amount                Decimal   @db.Decimal(15, 2) @default(0)
+  tax_amount            Decimal   @db.Decimal(15, 2) @default(0)
+  net_payment           Decimal   @db.Decimal(15, 2) @default(0)
+  vendor_id             String
+  purpose               String    @db.Text
+  description           String?   @db.Text
+  cheque_no             String?
+  cheque_date           DateTime?
+  bank_name             String?
+  reference_no          String?
+  withholding_tax_rate  Decimal   @db.Decimal(5, 2) @default(0)
+  income_tax            Decimal   @db.Decimal(15, 2) @default(0)
+  sales_tax             Decimal   @db.Decimal(15, 2) @default(0)
+  status                String    @default("draft") // draft, pending, approved, rejected
+  remarks               String?   @db.Text
+  document_url          String?
+  
+  created_by            String
+  approved_by           String?
+  approved_at           DateTime?
+  created_at            DateTime  @default(now())
+  updated_at            DateTime  @updatedAt
+
+  vendor                Vendor    @relation(fields: [vendor_id], references: [id])
+  creator               User      @relation("CreatedBy", fields: [created_by], references: [id])
+  approver              User?     @relation("ApprovedBy", fields: [approved_by], references: [id])
+
+  @@map("transactions")
+}
+
+// 4. Tax Categories
+model TaxCategory {
+  id               String   @id @default(cuid())
+  name             String
+  rate_percentage  Decimal  @db.Decimal(5, 2)
+  tax_type         String   // withholding, income, sales, custom
+  description      String?  @db.Text
+  is_active        Boolean  @default(true)
+  created_at       DateTime @default(now())
+
+  @@map("tax_categories")
+}
+
+// 5. Audit Logs
+model AuditLog {
+  id           String   @id @default(cuid())
+  table_name   String
+  record_id    String
+  action       String   // INSERT, UPDATE, DELETE
+  old_data     Json?
+  new_data     Json?
+  performed_by String?
+  performed_at DateTime @default(now())
+
+  user         User?    @relation(fields: [performed_by], references: [id])
+
+  @@map("audit_logs")
+}
+
+// 6. Organization Settings
+model OrganizationSettings {
+  id         String   @id @default(cuid())
+  name       String
+  logo_url   String?
+  address    String?  @db.Text
+  phone      String?
+  email      String?
+  updated_at DateTime @updatedAt
+
+  @@map("organization_settings")
+}

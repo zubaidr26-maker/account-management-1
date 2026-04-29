@@ -3,13 +3,14 @@ import { Download, Plus } from 'lucide-react';
 
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
-import { getTransactions } from '@/lib/actions/transactions.server';
+import { getTransactions } from '@/lib/actions/transactions';
 import { TransactionsList } from '@/components/transactions/transactions-list';
+import { Transaction } from '@/types/database.types';
 
 export const dynamic = 'force-dynamic';
 
 export default async function TransactionsRegisterPage() {
-  const transactions = await getTransactions();
+  const transactions = (await getTransactions()) as unknown as Transaction[];
 
   return (
     <div className="space-y-6">

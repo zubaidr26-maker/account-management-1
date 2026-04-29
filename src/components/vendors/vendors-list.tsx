@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { 
@@ -29,7 +30,7 @@ import {
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { deleteVendor, toggleVendorStatus } from '@/lib/actions/vendors.server';
+import { deleteVendor, toggleVendorStatus } from '@/lib/actions/vendors';
 import { Vendor } from '@/types/database.types';
 
 export function VendorsList({ initialVendors }: { initialVendors: Vendor[] }) {
@@ -114,16 +115,6 @@ export function VendorsList({ initialVendors }: { initialVendors: Vendor[] }) {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        {vendors.length > 0 && (
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={() => handleToggleStatus(vendors[0].id, vendors[0].is_active)}
-            disabled={isPending}
-          >
-            Debug Toggle First Vendor: {vendors[0].is_active ? 'Deactivate' : 'Activate'}
-          </Button>
-        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -164,23 +155,11 @@ export function VendorsList({ initialVendors }: { initialVendors: Vendor[] }) {
                         <MoreVertical className="h-4 w-4" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48 glass-card border-border bg-card text-foreground">
-                        <DropdownMenuItem 
-                          className="cursor-pointer hover:bg-muted/50 gap-2"
-                          onSelect={() => router.push(`/vendors/${vendor.id}`)}
-                        >
-                          <Edit2 className="h-4 w-4 text-blue-400" /> Edit Vendor
-                        </DropdownMenuItem>
-                        <DropdownMenuItem 
-                          className="cursor-pointer hover:bg-muted/50 gap-2 font-bold"
-                          disabled={isPending}
-                          onSelect={() => handleToggleStatus(vendor.id, vendor.is_active)}
-                        >
-                          {vendor.is_active ? (
-                            <><ToggleLeft className="h-4 w-4 text-amber-400" /> Deactivate</>
-                          ) : (
-                            <><ToggleRight className="h-4 w-4 text-emerald-400" /> Activate</>
-                          )}
-                        </DropdownMenuItem>
+                        <Link href={`/vendors/${vendor.id}`}>
+                          <DropdownMenuItem className="cursor-pointer hover:bg-muted/50 gap-2">
+                            <Edit2 className="h-4 w-4 text-blue-400" /> Edit Vendor
+                          </DropdownMenuItem>
+                        </Link>
                         <DropdownMenuSeparator className="bg-muted/50" />
                         <DropdownMenuItem 
                           className="cursor-pointer hover:bg-red-500/10 text-red-400 gap-2"

@@ -1,19 +1,18 @@
-import { createClient } from '@/lib/supabase/client';
+'use server';
+
+import { prisma } from '@/lib/db';
+import { revalidatePath } from 'next/cache';
+import { serialize } from '@/lib/utils/serialize';
 
 // Organization Settings
 export async function getOrganizationSettings() {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('organization_settings')
-    .select('*')
-    .limit(1)
-    .single();
-
-  if (error && error.code !== 'PGRST116') {
+  try {
+    const settings = await prisma.organizationSettings.findFirst();
+    return serialize(settings);
+  } catch (error: any) {
     console.error('Error fetching org settings:', error.message);
     throw error;
   }
-  return data;
 }
 
 export async function updateOrganizationSettings(settings: {
@@ -22,42 +21,37 @@ export async function updateOrganizationSettings(settings: {
   phone?: string;
   email?: string;
 }) {
-  const supabase = createClient();
-  
-  // Try update first
-  const { data: existing } = await supabase
-    .from('organization_settings')
-    .select('id')
-    .limit(1)
-    .single();
+  try {
+    const existing = await prisma.organizationSettings.findFirst();
 
-  if (existing) {
-    const { error } = await supabase
-      .from('organization_settings')
-      .update(settings)
-      .eq('id', existing.id);
-    if (error) throw error;
-  } else {
-    const { error } = await supabase
-      .from('organization_settings')
-      .insert(settings);
-    if (error) throw error;
+    if (existing) {
+      await prisma.organizationSettings.update({
+        where: { id: existing.id },
+        data: settings,
+      });
+    } else {
+      await prisma.organizationSettings.create({
+        data: settings,
+      });
+    }
+    revalidatePath('/settings');
+  } catch (error: any) {
+    console.error('Error updating org settings:', error.message);
+    throw error;
   }
 }
 
 // Tax Categories
 export async function getTaxCategories() {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('tax_categories')
-    .select('*')
-    .order('tax_type', { ascending: true });
-
-  if (error) {
+  try {
+    const categories = await prisma.taxCategory.findMany({
+      orderBy: { tax_type: 'asc' },
+    });
+    return serialize(categories);
+  } catch (error: any) {
     console.error('Error fetching tax categories:', error.message);
     throw error;
   }
-  return data || [];
 }
 
 export async function createTaxCategory(category: {
@@ -66,34 +60,61 @@ export async function createTaxCategory(category: {
   tax_type: string;
   description?: string;
 }) {
-  const supabase = createClient();
-  const { error } = await supabase
-    .from('tax_categories')
-    .insert(category);
-  if (error) throw error;
+  try {
+    const data = await prisma.taxCategory.create({
+      data: category,
+    });
+    revalidatePath('/settings');
+    return serialize(data);
+  } catch (error: any) {
+    console.error('Error creating tax category:', error.message);
+    throw error;
+  }
+}
+
+export async function updateTaxCategory(id: string, category: {
+  name: string;
+  rate_percentage: number;
+  tax_type: string;
+  description?: string;
+  is_active?: boolean;
+}) {
+  try {
+    const data = await prisma.taxCategory.update({
+      where: { id },
+      data: category,
+    });
+    revalidatePath('/settings');
+    return serialize(data);
+  } catch (error: any) {
+    console.error('Error updating tax category:', error.message);
+    throw error;
+  }
 }
 
 export async function deleteTaxCategory(id: string) {
-  const supabase = createClient();
-  const { error } = await supabase
-    .from('tax_categories')
-    .delete()
-    .eq('id', id);
-  if (error) throw error;
+  try {
+    await prisma.taxCategory.delete({
+      where: { id },
+    });
+    revalidatePath('/settings');
+  } catch (error: any) {
+    console.error('Error deleting tax category:', error.message);
+    throw error;
+  }
 }
 
 // Audit Logs
 export async function getAuditLogs() {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('audit_logs')
-    .select('*')
-    .order('performed_at', { ascending: false })
-    .limit(50);
-
-  if (error) {
+  try {
+    const logs = await prisma.auditLog.findMany({
+      include: { user: { select: { full_name: true } } },
+      orderBy: { performed_at: 'desc' },
+      take: 50,
+    });
+    return serialize(logs);
+  } catch (error: any) {
     console.error('Error fetching audit logs:', error.message);
     throw error;
   }
-  return data || [];
 }
